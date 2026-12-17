@@ -1,0 +1,13 @@
+import KalaiD5
+open Lean Meta
+
+#eval show MetaM Unit from do
+  let env ← getEnv
+  let mut out := ""
+  for n in [`KalaiD5.faceCount_eq_243_of_hanner, `KalaiD5.HannerIn.hannerIn_span_sub_of_centralAt, `KalaiD5.PolytopeSet.faceCount_le_243_iff, `KalaiD5.PolytopeSet.natCard_flag_pair_eq_finsum, `KalaiD5.PolytopeSet.toricG2_le_charge_of_ten, `KalaiD5.CentralAt.four_mul_finsum_pairCharge_polar_eq, `KalaiD5.CentralAt.finsum_pairCharge_le_two_mul_polar, `KalaiD5.CentralAt.min_two_le_finrank_negStressSpace_polar, `KalaiD5.CentralAt.four_mul_finrank_negStressSpace_sub_eq, `KalaiD5.PolytopeSet.finsum_polygonDefect_nonneg, `KalaiD5.CentralAt.budgets, `KalaiD5.CentralAt.six_le_ncard_extremePoints_diff_of_not_hanner, `KalaiD5.PolytopeSet.faceCount_eq_add_finsum_thick, `KalaiD5.CentralAt.polarFibre_hannerIn_of_faceCount_eq, `KalaiD5.CentralAt.hanner_of_span_eq_of_faceCount_eq, `KalaiD5.CentralAt.fourteen_le_ncard_extremePoints_of_not_hanner, `KalaiD5.CentralAt.not_combEquiv_typeA_of_ncard_eq_eighteen, `KalaiD5.CentralAt.ncard_extremePoints_ne_fourteen, `KalaiD5.CentralAt.ncard_extremePoints_ne_sixteen, `KalaiD5.CentralAt.eighteen_le_natCard_facets, `KalaiD5.CentralAt.twoFaceExcess_le_fourteen_of_typeA_facet, `KalaiD5.CentralAt.min_ncard_extremePoints_natCard_facets_eq, `KalaiD5.CentralAt.ncard_extremePoints_eq_two_mul_of_isFullFacet, `KalaiD5.CentralAt.ncard_add_charge_sub_toricG2_ne_ten, `KalaiD5.CentralAt.toricG2_lt_charge_or_of_ncard_le_twenty, `KalaiD5.CentralAt.ridges_simple_of_finsum_pairCharge_le_two, `KalaiD5.CentralAt.finsum_pairLift_toricG2_le_finsum_pairCharge_of_ncard_eq_twenty, `KalaiD5.CentralAt.ncard_extremePoints_ne_eighteen, `KalaiD5.CentralAt.twenty_f4, `KalaiD5.CentralAt.finsum_pairCharge_eq_zero_of_ncard_eq_twenty, `KalaiD5.CentralAt.combEquiv_typeA_of_ncard_eq_twenty, `KalaiD5.PolytopeSet.natCard_rank_three_le_four_mul_of_typeA, `KalaiD5.kalai_d5_bound, `KalaiD5.kalai_d5_equality] do
+    let f ← PrettyPrinter.ppSignature n
+    let m := match env.getModuleIdxFor? n with
+      | some i => toString env.header.moduleNames[i.toNat]!
+      | none => "?"
+    out := out ++ s!"@@@{n}|{m}\n{f.fmt.pretty 100}\n"
+  IO.FS.writeFile "signatures.txt" out

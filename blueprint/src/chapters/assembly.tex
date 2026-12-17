@@ -1,0 +1,1300 @@
+\chapter{Proof of the theorem}
+\label{chap:assembly}
+
+% The top-level structure of the proof: the manuscript's "Proof of Theorem" (lines 340--375) and the
+% nodes it uses.
+
+\begin{theorem}
+\label{thm:main}
+\leanok
+Every centrally symmetric five-polytope has at least $243$ nonempty faces, with equality precisely
+for affine images of Hanner polytopes.
+\bpsource{kalai\_d5\_reduced.tex:L28--L31, L340--L375}
+\lean{KalaiD5.kalai_d5_bound, KalaiD5.kalai_d5_equality}
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{lem:centre-reduction, lem:hanner-243, lem:no-small-non-hanner}
+Put $P'=P-c$. By Lemma~\ref{lem:centre-reduction}, $P'$ is a full-dimensional polytope in $\R^5$ with
+$P'=-P'$ (so $P'$ is as in Definition~\ref{def:notation}(P) with $V=\R^5$), and $\sface(P')=\sface(P)$.
+
+If $P'$ is a Hanner polytope, then $\sface(P')=243$ by Lemma~\ref{lem:hanner-243}. If $P'$ is not a
+Hanner polytope, then $\sface(P')>243$ by Lemma~\ref{lem:no-small-non-hanner}. In either case
+$\sface(P)=\sface(P')\ge243$, which is the bound.
+
+For the equality case: if $P-c=P'$ is Hanner, then $\sface(P)=\sface(P')=243$ by the first case.
+Conversely, if $\sface(P)=243$, then $\sface(P')=243$ is not $>243$, so the second case is excluded and
+$P'=P-c$ is Hanner.
+
+\emph{Lean entry (done).} \texttt{KalaiD5/Targets.lean}, \texttt{KalaiD5.kalai\_d5\_bound} and
+\texttt{KalaiD5.kalai\_d5\_equality}, with the frozen statements unchanged; \texttt{KalaiD5.kalai\_d5\_equality\_std}
+follows from the latter without edits. Each proof inlines the Lean plan of
+Lemma~\ref{lem:centre-reduction} for $P'=$ \texttt{(fun x => x - c) '' P} (rewritten as the image of $P$
+under \texttt{AffineEquiv.constVAdd} $\R$ \texttt{E5 (-c)}). The bound splits on \texttt{Hanner P'}:
+\texttt{faceCount\_eq\_243\_of\_hanner} in the Hanner case, and
+\texttt{CentralAt.two\_hundred\_forty\_three\_lt\_faceCount} at $P'$ (with $V=E_5$) otherwise. For the
+equality, ``$\Leftarrow$'' is \texttt{faceCount\_eq\_243\_of\_hanner} and ``$\Rightarrow$'' is the
+contrapositive of \texttt{CentralAt.two\_hundred\_forty\_three\_lt\_faceCount}.
+\end{proof}
+
+\begin{remark}[Reading of Theorem~\ref{thm:main}]
+The statement of Theorem~\ref{thm:main} is unchanged; the proof above proves it in the following precise
+form, which is that of Theorems~\ref{thm:target-bound} and~\ref{thm:target-equality}: let
+$P\subseteq\R^5$ be a full-dimensional polytope that is centrally symmetric with centre $c$
+($2c-x\in P$ for all $x\in P$). Then $\sface(P)\ge243$, and $\sface(P)=243$ if and only if $P-c$ is a
+Hanner polytope.
+
+The manuscript's ``affine images of Hanner polytopes'' is read as in the frozen targets: $P-c$ is a
+Hanner polytope, Hanner polytopes being closed under invertible linear maps
+(Lemma~\ref{lem:hanner-facts}, chapter~\ref{chap:targets}). Since the centre $c$ of $P$ is determined
+by $P$, this is the same as $P$ being the image of a Hanner polytope under an invertible affine map.
+\end{remark}
+
+\begin{lemma}[Centre reduction]
+\label{lem:centre-reduction}
+\leanok
+\lean{KalaiD5.CentralAt.centre_reduction, KalaiD5.CentralAt.zero_mem_interior}
+\bpsource{kalai\_d5\_reduced.tex:L28--L31, L41}
+Let $P\subseteq\R^5$ be a full-dimensional polytope, centrally symmetric with centre $c$. Then
+$P'=P-c=\{x-c:x\in P\}$ satisfies:
+\begin{enumerate}
+\item[(a)] $P'$ is a full-dimensional polytope with $P'=-P'$, so $P'$ is as in
+  Definition~\ref{def:notation}(P) (in particular $0$ is an interior point of $P'$);
+\item[(b)] $\sface(P')=\sface(P)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\leanok
+\uses{def:notation, lib:basic-defs, lib:central-symmetry, lib:face-count-affine}
+\emph{Setting.} This is the setting of the frozen targets (Theorems~\ref{thm:target-bound}
+and~\ref{thm:target-equality}): $E_5=\R^5$ is \texttt{E5}, i.e.\ \texttt{EuclideanSpace} $\R$ \texttt{(Fin 5)} (its inner
+product is never used), and the hypotheses are \texttt{hP : PolytopeSet P}, \texttt{hfull : FullDim P}
+and \texttt{hc : CentralAt c P} (node~\ref{lib:basic-defs}: $P$ is the convex hull of a finite set,
+$\operatorname{aff}P=E_5$, and $2c-x\in P$ for all $x\in P$). The set $P'$ is
+\texttt{(fun x => x - c) '' P}, which is literally the set appearing in the frozen equality target. Let
+$\tau:E_5\to E_5$, $\tau(x)=-c+x$, be translation by $-c$; it is an affine equivalence
+(\texttt{AffineEquiv.constVAdd} $\R$ \texttt{E5 (-c)}). By \texttt{image\_sub\_eq\_neg\_vadd} (node~\ref{lib:central-symmetry}(3)),
+$P'=-c+P$, and by \texttt{Set.image\_vadd} this is $\tau(P)$. So $P'=\tau(P)$ for an affine
+equivalence $\tau$; the steps below use only this.
+\begin{enumerate}
+\item[(i)] \emph{$P'$ is a polytope.} \texttt{PolytopeSet.image} (in
+  \texttt{KalaiD5/Geometry/AffineTransport.lean}, like \texttt{FullDim.image} in (ii); neither is listed in
+  a library node): for any affine map $f:E\to E'$ and polytope $P$,
+  $f(P)$ is a polytope ($f(\operatorname{conv}S)=\operatorname{conv}f(S)$ with $f(S)$ finite). Applied with
+  $f=\tau$ (as an affine map, via \texttt{AffineEquiv.toAffineMap}). No hypothesis
+  besides \texttt{hP}.
+\item[(ii)] \emph{$P'$ is full-dimensional.} \texttt{FullDim.image}: an affine equivalence $e$ maps a set with
+  affine span $E$ to a set with affine span $E'$ (the image of the affine span is the affine span of the
+  image, and $e$ is surjective). Applied with $e=\tau$ and \texttt{hfull}.
+\item[(iii)] \emph{$P'$ is centrally symmetric about $0$.} \texttt{centralAt\_zero\_image\_sub\_iff}
+  (node~\ref{lib:central-symmetry}(3)): \texttt{CentralAt 0 ((fun x => x - c) '' P)} $\leftrightarrow$ \texttt{CentralAt c P};
+  its right side is \texttt{hc}. Here \texttt{CentralAt 0 P'} says $-x\in P'$ for all $x\in P'$, since
+  the point reflection about $0$ is $x\mapsto-x$; by \texttt{CentralAt.image\_eq}
+  (node~\ref{lib:central-symmetry}(1)) the reflection maps $P'$ onto $P'$, i.e.\ $P'=-P'$.
+\item[(iv)] \emph{$0$ is an interior point of $P'$, in Lean form.} \texttt{CentralAt.core\_zero}
+  (node~\ref{lib:basic-defs}): for a polytope $X$ with \texttt{FullDim X} and \texttt{CentralAt 0 X},
+  $\forall x\,\exists t>0,\ t x\in X$, i.e.\ $0$ is a core point of $X$. Its hypotheses are supplied by
+  (i), (ii), (iii). (The library proof: $0\in X$ by \texttt{CentralAt.center\_mem}, every face of $X$
+  through $0$ is $X$ by \texttt{CentralAt.eq\_of\_zero\_mem}, and a point of a full-dimensional polytope lying
+  in no proper face is a core point.) The manuscript's ``$0$ is the midpoint of $x$ and $-x$'' is the
+  centre-membership step.
+\item[(v)] \emph{$\sface(P')=\sface(P)$.} \texttt{faceCount\_image\_affineEquiv}
+  (node~\ref{lib:face-count-affine}): $\sface(e(X))=\sface(X)$ for every affine equivalence $e$ and every
+  set $X$ (no polytope hypothesis); applied with $e=\tau$. Equivalently, \texttt{faceCount\_image\_of\_injective}
+  with the injective affine map $\tau$. The bijection is $F\mapsto\tau(F)$ on nonempty faces, so faces are
+  geometric subsets on both sides and nothing is counted as a stand-in.
+\item[(vi)] \emph{$\dim E_5=5$.} \texttt{finrank\_euclideanSpace\_fin} (mathlib):
+  $\operatorname{finrank}_{\R} E_5=5$.
+\end{enumerate}
+\emph{Conclusion.} By (i), (ii), (iii) and (vi), $P'$ satisfies Definition~\ref{def:notation}(P) with
+$V=E_5$: $V$ is a real vector space of dimension $5$ ($\operatorname{finrank}_{\R} E_5=5$), and $P'\subseteq V$ is a
+polytope (\texttt{PolytopeSet P'}) whose affine hull is $V$ (\texttt{FullDim P'}) with $P'=-P'$
+(\texttt{CentralAt 0 P'}). These four facts are exactly the Lean form of (P) used by the later nodes (for
+example the hypotheses of \texttt{CentralAt.polar\_standing} in \texttt{KalaiD5/Short/Basic.lean}); (iv)
+is the interior-point clause, and (v) is (b).
+
+\emph{Recorded gap (interior versus core point), now closed for the topological reading.}
+Definition~\ref{def:notation}(P) and part (a) say ``$0$ is an interior point of $P'$''. Step (iv) gives
+only the algebraic form (core point). The topological reading is proved by
+\texttt{CentralAt.zero\_mem\_interior}, for a full-dimensional polytope $X$ with \texttt{CentralAt 0 X} in any
+finite-dimensional normed real vector space (no dimension-five hypothesis). Proof: $X$ is convex
+(\texttt{PolytopeSet.convex}), so its interior is nonempty
+(\texttt{Convex.interior\_nonempty\_iff\_affineSpan\_eq\_top}, with \texttt{FullDim X}). For $p\in\operatorname{int}X$,
+the homeomorphism $x\mapsto-x$ maps $X$ onto $X$ (\texttt{CentralAt 0 X}), hence maps $\operatorname{int}X$ onto
+itself, so $-p\in\operatorname{int}X$; and $0=\tfrac12p+\tfrac12(-p)\in\operatorname{int}X$ by convexity of
+$\operatorname{int}X$. The library declarations that use ``$0$ interior'' still take the core-point
+hypothesis $\forall x\,\exists t>0,\ t x\in X$ (e.g.\ \texttt{PolytopeSet.polytopeSet\_polar},
+node~\ref{lib:polar-basic}; \texttt{natCard\_rank\_polar}, node~\ref{lib:polar-face-equiv};
+\texttt{faceCount\_polar\_eq}, node~\ref{lib:polar-face-count}); that is unchanged. There is no mismatch
+between \texttt{FullDim} and ``full-dimensional'': both mean that the affine hull is the whole space.
+
+\emph{Lean plan.} No new declaration is needed; each item is one existing declaration. The proof of
+Theorem~\ref{thm:main} in \texttt{KalaiD5/Targets.lean} inlines (i)--(iii), (v), (vi) in a few lines (a
+one-line rewrite of \texttt{(fun x => x - c) '' P} as the image of $P$ under
+\texttt{AffineEquiv.constVAdd} $\R$ \texttt{E5 (-c)} by
+\texttt{simp only [image\_sub\_eq\_neg\_vadd, AffineEquiv.constVAdd\_apply, Set.image\_vadd]}, then
+\texttt{hP.image} applied to that equivalence as an affine map, \texttt{hfull.image} applied to the
+equivalence, \texttt{centralAt\_zero\_image\_sub\_iff.2 hc}, \texttt{faceCount\_image\_affineEquiv},
+\texttt{finrank\_euclideanSpace\_fin}). The named bundle \texttt{CentralAt.centre\_reduction}
+(\texttt{KalaiD5/Short/CentreReduction.lean}) returns the conjunction of (i)--(vi) together with the
+topological interior clause; it adds no mathematics. (iv) is only needed by consumers that ask for the core point; the (P)-level lemmas derive it
+themselves from \texttt{CentralAt.core\_zero}. Checked: the six steps, stated as one example with exactly
+these terms, elaborate without error against the current library (with imports
+\texttt{KalaiD5.Hanner.Count} and \texttt{KalaiD5.Geometry.Polar}).
+\end{proof}
+
+\begin{remark}[Lean status of Lemma~\ref{lem:centre-reduction}]
+\label{rem:centre-reduction-lean}
+Every clause is now proved. \texttt{KalaiD5.CentralAt.centre\_reduction} (\texttt{KalaiD5/Short/CentreReduction.lean})
+states, for $P\subseteq E_5$ with \texttt{hP}, \texttt{hfull}, \texttt{hc : CentralAt c P} and
+$P'=$ \texttt{(fun x => x - c) '' P}, the conjunction: \texttt{PolytopeSet P'}, \texttt{FullDim P'},
+\texttt{CentralAt 0 P'}, \texttt{(fun x => -x) '' P' = P'}, $\forall x\,\exists t>0,\ tx\in P'$,
+$0\in\operatorname{interior}P'$, \texttt{faceCount P' = faceCount P}, and \texttt{finrank} $\R$ \texttt{E5 = 5}.
+Clause-by-clause, with $\tau=$ \texttt{AffineEquiv.constVAdd $\R$ E5 (-c)} and $P'=\tau(P)$ by
+\texttt{KalaiD5.image\_sub\_eq\_neg\_vadd} and \texttt{Set.image\_vadd}:
+\begin{itemize}
+\item[(a)] $P'$ is a polytope: \texttt{KalaiD5.PolytopeSet.image}; full-dimensional:
+  \texttt{KalaiD5.FullDim.image}; $P'=-P'$ (as \texttt{CentralAt 0 P'} and as the set equality):
+  \texttt{KalaiD5.centralAt\_zero\_image\_sub\_iff}, \texttt{KalaiD5.CentralAt.image\_eq}; core point of $P'$:
+  \texttt{KalaiD5.CentralAt.core\_zero}; $0$ in the topological interior of $P'$:
+  \texttt{KalaiD5.CentralAt.zero\_mem\_interior}, valid in any finite-dimensional normed real vector space.
+\item[(b)] \texttt{KalaiD5.faceCount\_image\_affineEquiv}.
+\item[$\dim$] $\dim E_5=5$: \texttt{finrank\_euclideanSpace\_fin} (mathlib).
+\end{itemize}
+The declarations \texttt{KalaiD5.kalai\_d5\_bound} and \texttt{KalaiD5.kalai\_d5\_equality}
+(\texttt{KalaiD5/Targets.lean}) still apply the individual lemmas directly; the bundle is not needed by them.
+\end{remark}
+
+\begin{lemma}[Hanner polytopes have $243$ faces]
+\label{lem:hanner-243}
+\leanok
+\bpsource{kalai\_d5\_reduced.tex:L32--L33}
+\lean{KalaiD5.Hanner.faceCount_eq, KalaiD5.HannerIn.span_eq, KalaiD5.faceCount_eq_243_of_hanner}
+Let $V$ be a real vector space of dimension $5$. Every Hanner polytope $H\subseteq V$ that spans $V$ (in
+particular, every $P-c$ that is Hanner in Theorem~\ref{thm:main}, with $V=\R^5$) has $\sface(H)=243$.
+\end{lemma}
+\begin{proof}
+\leanok
+\uses{lem:hanner-facts, lib:hanner-defs, lib:hanner-structure, lib:hanner-face-count, lib:hanner-243, lib:face-count-affine}
+\emph{Reading of the hypotheses.} $V$ is a real vector space with $\operatorname{finrank}_{\R} V=5$. ``$H$ is a
+Hanner polytope in $V$'' is \texttt{Hanner H}, which by definition is $\mathrm{HannerIn}(\top,H)$
+(node~\ref{lib:hanner-defs}; Lemma~\ref{lem:hanner-facts}).
+
+\emph{``Spans $V$'' is automatic.} \texttt{HannerIn.span\_eq} (node~\ref{lib:hanner-structure}): if
+\texttt{HannerIn U A} then $\operatorname{span}_{\R} A=U$ (\texttt{Submodule.span}). With $U=\top$ this gives
+$\operatorname{span}H=V$ for every Hanner $H$; moreover \texttt{Hanner.fullDim} gives
+$\operatorname{aff}H=V$. Conversely, if \texttt{HannerIn U H} for some subspace $U$ and $H$ spans $V$,
+then $U=\operatorname{span}H=V$ by \texttt{HannerIn.span\_eq}, so \texttt{Hanner H}. Hence the clause ``that
+spans $V$'' in the statement adds no hypothesis: it records that the Hanner polytope is taken in $V$
+itself, not in a proper subspace. The statement is unchanged.
+
+\emph{The count.} \texttt{Hanner.faceCount\_eq} (node~\ref{lib:hanner-face-count}): if \texttt{Hanner H}
+then $\sface(H)=3^{\operatorname{finrank}_{\R} V}$; there is no finite-dimensionality hypothesis (it follows
+from the Hanner hypothesis). Equivalently, \texttt{HannerIn.faceCount\_eq} gives
+$\sface(H)=3^{\operatorname{finrank}_{\R}\top}$ for the subspace $\top\le V$, and \texttt{finrank\_top}
+rewrites the exponent to $\operatorname{finrank}_{\R} V$. With $\operatorname{finrank}_{\R} V=5$, $\sface(H)=3^5=243$ (\texttt{norm\_num}). This is
+the manuscript's ``giving $3^d$ in dimension $d$'' (L33), i.e.\ Lemma~\ref{lem:hanner-facts}(a) with $d=5$,
+whose Lean form is node~\ref{lib:hanner-face-count}.
+
+\emph{The form used by the targets.} \texttt{faceCount\_eq\_243\_of\_hanner} (node~\ref{lib:hanner-243}):
+for \texttt{P : Set E5} and \texttt{c : E5}, if \texttt{Hanner ((fun x => x - c) '' P)} then
+\texttt{faceCount P = 243}. Its library proof is the above with $V=E_5$
+(\texttt{finrank\_euclideanSpace\_fin}) composed with the translation step (v) of
+Lemma~\ref{lem:centre-reduction} (\texttt{image\_sub\_eq\_neg\_vadd}, \texttt{faceCount\_image\_affineEquiv}).
+Its hypothesis is exactly the right side of the frozen equivalence in
+Theorem~\ref{thm:target-equality}, so no translation of the Hanner predicate is needed there; it needs no
+\texttt{PolytopeSet}, \texttt{FullDim} or \texttt{CentralAt} hypothesis on $P$.
+
+\emph{Lean plan.} No new declaration is needed. For an arbitrary $V$ with $\operatorname{finrank}_{\R} V=5$, the
+lemma is \texttt{by rw [hH.faceCount\_eq, h5]; norm\_num} (checked to elaborate, together with
+\texttt{hH.span\_eq} and \texttt{hH.fullDim} against the current library);
+the proof of Theorem~\ref{thm:main} uses only the $E_5$ form \texttt{faceCount\_eq\_243\_of\_hanner}.
+
+\emph{Declarations cited by the proof of Theorem~\ref{thm:main}} (\texttt{kalai\_d5\_bound} and
+\texttt{kalai\_d5\_equality} in \texttt{KalaiD5/Targets.lean}): from Lemma~\ref{lem:centre-reduction},
+\texttt{image\_sub\_eq\_neg\_vadd}, \texttt{AffineEquiv.constVAdd} with \texttt{Set.image\_vadd},
+\texttt{PolytopeSet.image}, \texttt{FullDim.image}, \texttt{centralAt\_zero\_image\_sub\_iff},
+\texttt{faceCount\_image\_affineEquiv} and \texttt{finrank\_euclideanSpace\_fin}; from this lemma,
+\texttt{faceCount\_eq\_243\_of\_hanner}; and the Lean declaration of
+Lemma~\ref{lem:no-small-non-hanner}, \texttt{KalaiD5.CentralAt.two\_hundred\_forty\_three\_lt\_faceCount}
+(in \texttt{KalaiD5/Short/NoSmallNonHanner.lean}), applied to $P'$ with $V=E_5$ and the four (P)
+hypotheses of Lemma~\ref{lem:centre-reduction}. For the bound, the case \texttt{Hanner P'} gives
+\texttt{faceCount P = 243} directly by \texttt{faceCount\_eq\_243\_of\_hanner}, and the case
+$\neg$\,\texttt{Hanner P'} gives $243<\sface(P')=\sface(P)$; for the equality, ``$\Leftarrow$'' is
+\texttt{faceCount\_eq\_243\_of\_hanner}, and ``$\Rightarrow$'' is the contrapositive of the second case.
+\end{proof}
+
+\begin{remark}[Lean status of Lemma~\ref{lem:hanner-243}]
+\label{rem:hanner-243-lean}
+The \texttt{\textbackslash lean} tag lists declarations that together cover the statement.
+\texttt{KalaiD5.Hanner.faceCount\_eq} (\texttt{KalaiD5/Hanner/Count.lean}) holds for an arbitrary real vector
+space \texttt{E} with no finite-dimensionality hypothesis: \texttt{Hanner P} implies $\sface(P)=3^{\operatorname{finrank}_{\R} E}$; with \texttt{finrank $\R$ V = 5} this is $\sface(H)=243$ (\texttt{rw [hH.faceCount\_eq, h5]; norm\_num}), the
+main clause for every five-dimensional $V$. \texttt{KalaiD5.HannerIn.span\_eq} (\texttt{HannerIn U A $\to$
+span $\R$ A = U}) covers the reading of ``a Hanner polytope that spans $V$'' as \texttt{HannerIn U H} with
+$\operatorname{span}H=V$: it gives $U=V=\top$, i.e.\ \texttt{Hanner H}. The parenthetical case
+$V=\R^5$, $H=P-c$ in the form used by Theorem~\ref{thm:main} is \texttt{KalaiD5.faceCount\_eq\_243\_of\_hanner}
+(\texttt{Hanner ((fun x => x - c) '' P) $\to$ faceCount P = 243} for \texttt{P : Set E5}), which also folds in
+$\sface(P-c)=\sface(P)$. \texttt{faceCount\_eq\_243\_of\_hanner} alone would not suffice, since it is stated for
+\texttt{E5} only.
+\end{remark}
+
+\begin{lemma}[No small non-Hanner polytope]
+\label{lem:no-small-non-hanner}
+\leanok
+\bpsource{kalai\_d5\_reduced.tex:L28--L31, L340--L375}
+\lean{KalaiD5.CentralAt.two_hundred_forty_three_lt_faceCount,
+  KalaiD5.CentralAt.two_hundred_forty_seven_le_faceCount}
+Let $P\subseteq V$ be as in Definition~\ref{def:notation}(P) ($V$ a real vector space of dimension $5$,
+$P$ a full-dimensional polytope with $P=-P$), and suppose $P$ is not a Hanner polytope. Then
+$\sface(P)>243$. Equivalently (Lemma~\ref{lem:euler-five}), $E>120$; since $E$ is even,
+$\sface(P)\ge247$.
+\end{lemma}
+\begin{proof}
+\leanok
+\uses{lem:euler-five, lem:hanner-facts, lem:min-eighteen-twenty, lem:assembly-eighteen, lem:assembly-twenty}
+Suppose, for a contradiction, that $\sface(P)\le243$. By Lemma~\ref{lem:euler-five}(b),(c),
+$\sface(P)=2E+3$, so $E\le120$; hence $P$ satisfies the standing hypotheses (H) of
+chapter~\ref{chap:smallcounts}.
+
+\emph{Reduction to $f_0\le f_4$ by polarity.} Let $Q=P$ if $f_0(P)\le f_4(P)$ and $Q=P^\circ$ otherwise.
+In the second case, by Lemma~\ref{lem:euler-five}(d), $Q=P^\circ$ is a full-dimensional polytope in
+the five-dimensional space $V^*$ with $Q=-Q$, $E(Q)=E(P)\le120$, $f_0(Q)=f_4(P)<f_0(P)=f_4(Q)$; and $Q$
+is not Hanner, for otherwise $Q^\circ=(P^\circ)^\circ$, the image of $P$ under the evaluation isomorphism
+$V\to V^{**}$, would be Hanner by Lemma~\ref{lem:hanner-facts}(e), and then so would $P$ (Hanner
+polytopes are closed under invertible linear maps). Thus in both cases $Q$ lies in a five-dimensional
+space ($V$ or $V^*$), and every lemma below is applied with that space in place of $V$. In both cases
+$Q$ satisfies (H) and $f_0(Q)\le f_4(Q)$.
+
+\emph{Case split.} By Lemma~\ref{lem:min-eighteen-twenty} applied to $Q$,
+$f_0(Q)=\min(f_0(Q),f_4(Q))\in\{18,20\}$. Lemma~\ref{lem:assembly-eighteen} applied to $Q$ gives
+$f_0(Q)\ne18$, and Lemma~\ref{lem:assembly-twenty} applied to $Q$ gives $f_0(Q)\ne20$. This is a
+contradiction, so $\sface(P)>243$. The equivalence with $E>120$ is $\sface(P)=2E+3$, and $E$ even gives
+$E\ge122$, $\sface(P)\ge247$.
+
+\emph{Lean entry (done).} \texttt{KalaiD5/Short/NoSmallNonHanner.lean}. For $P\subseteq E$, $E$ a real
+vector space (\texttt{PolytopeSet P}, \texttt{FullDim P}, \texttt{CentralAt 0 P}, \texttt{finrank $\R$ E = 5},
+\texttt{$\neg$ Hanner P}):
+\texttt{KalaiD5.CentralAt.two\_hundred\_forty\_three\_lt\_faceCount} gives \texttt{243 < faceCount P}, and
+\texttt{KalaiD5.CentralAt.two\_hundred\_forty\_seven\_le\_faceCount} gives \texttt{247 $\le$ faceCount P} (from
+the former, \texttt{PolytopeSet.faceCount\_eq\_two\_mul\_add\_three} and
+\texttt{CentralAt.even\_natCard\_rank\_two\_add\_rank\_four}). Instead of choosing $Q$, the Lean proof uses
+both $P$ and $Q=P^\circ$: $P^\circ$ satisfies (H) by \texttt{CentralAt.polar\_standing},
+\texttt{CentralAt.not\_hanner\_polar} and \texttt{CentralAt.faceCount\_polar\_eq}, with $f_0(P^\circ)=f_4(P)$
+and $f_4(P^\circ)=f_0(P)$ (\texttt{CentralAt.natCard\_rank\_polar\_eq}, \texttt{PolytopeSet.natCard\_rank\_eq\_one}).
+\texttt{CentralAt.min\_ncard\_extremePoints\_natCard\_facets\_eq} gives $\min(f_0,f_4)\in\{18,20\}$;
+\texttt{CentralAt.ncard\_extremePoints\_ne\_eighteen} at $P$ and at $P^\circ$ excludes $18$, and
+\texttt{CentralAt.ncard\_extremePoints\_ne\_twenty} at $P$ (if $f_0\le f_4$) or at $P^\circ$ (otherwise)
+excludes $20$.
+\end{proof}
+
+\begin{lemma}[Eighteen vertices are impossible]
+\label{lem:assembly-eighteen}
+\leanok
+\bpsource{kalai\_d5\_reduced.tex:L341--L350}
+\lean{KalaiD5.CentralAt.ncard_extremePoints_ne_eighteen}
+Let $P$ satisfy the standing hypotheses (H) of chapter~\ref{chap:smallcounts} ($P\subseteq V$
+full-dimensional, $\dim V=5$, $P=-P$, not Hanner, $E\le120$), and suppose $f_0\le f_4$. Then $f_0\ne18$.
+\end{lemma}
+\begin{proof}
+\leanok
+\uses{lem:eighteen-facets, lem:eighteen-facet-claim, lem:eighteen-pair-sum, lem:eighteen-eighteen, lem:eighteen-twenty}
+The proof follows L341--L350 in five steps, each a lemma of the section ``The eighteen-vertex case'' at the
+end of this chapter. Suppose, for a contradiction, that $f_0=18$.
+\begin{enumerate}
+\item Every facet $F$ has $f_0(F)\le9$, a facet with nine vertices is full, and every simple facet is a
+  simplex (Lemma~\ref{lem:eighteen-facets}).
+\item Every facet $F$ satisfies $f_0(F)-5+g(F)\le2u(F)$ (Lemma~\ref{lem:eighteen-facet-claim}).
+\item Summing over the antipodal facet pairs, $2(2U-G)\ge f_{04}-5f_4\ge64-f_4$; hence $f_4\le20$ and
+  $f_4\in\{18,20\}$ (Lemma~\ref{lem:eighteen-pair-sum}).
+\item $f_4=18$ is impossible (Lemma~\ref{lem:eighteen-eighteen}).
+\item $f_4=20$ is impossible (Lemma~\ref{lem:eighteen-twenty}).
+\end{enumerate}
+By step 3 (Lemma~\ref{lem:eighteen-pair-sum}(c), which needs only (H) and $f_0=18$), $f_4\in\{18,20\}$;
+$f_4=18$ contradicts step 4 and $f_4=20$ contradicts step 5. Hence $f_0\ne18$. The hypothesis $f_0\le f_4$
+is not used (see the remark after Lemma~\ref{lem:eighteen-twenty}).
+
+\emph{Lean entry (done).} \texttt{KalaiD5/Short/AssemblyEighteen.lean},
+\texttt{KalaiD5.CentralAt.ncard\_extremePoints\_ne\_eighteen}: for $P\subseteq E$, $E$ a real vector space
+(\texttt{PolytopeSet P}, \texttt{FullDim P}, \texttt{CentralAt 0 P}, \texttt{finrank $\R$ E = 5},
+\texttt{$\neg$ Hanner P}, \texttt{faceCount P $\le$ 243}), \texttt{(extremePoints $\R$ P).ncard $\ne$ 18}. The
+hypothesis $f_0\le f_4$ is omitted, since it is unused (remark below). Proof: from \texttt{hv : ncard = 18}
+obtain $f_4=18\vee f_4=20$ by \texttt{CentralAt.natCard\_facets\_eq\_of\_ncard\_eq\_eighteen}, and close the cases
+with \texttt{CentralAt.false\_of\_ncard\_eq\_eighteen\_of\_natCard\_facets\_eq\_eighteen} and
+\texttt{CentralAt.false\_of\_ncard\_eq\_eighteen\_of\_natCard\_facets\_eq\_twenty}.
+\end{proof}
+
+\begin{remark}
+In the manuscript the proof of the theorem begins ``Orient $f_0\le f_4$''; that reduction is made in
+Lemma~\ref{lem:no-small-non-hanner}, and both assembly lemmas assume it. The proof of
+Lemma~\ref{lem:assembly-eighteen} does not need it, because Lemma~\ref{lem:min-eighteen-twenty} gives
+$f_4\ge18$ for every $P$ satisfying (H). The statement of Lemma~\ref{lem:assembly-eighteen} is kept as in
+the manuscript; the Lean entry proves the strengthening without $f_0\le f_4$. The unstated steps of
+L341--L350 are listed in the remark after Lemma~\ref{lem:eighteen-twenty}.
+\end{remark}
+
+\begin{lemma}[Twenty vertices are impossible]
+\label{lem:assembly-twenty}
+\leanok
+\bpsource{kalai\_d5\_reduced.tex:L352--L374}
+\lean{KalaiD5.CentralAt.ncard_extremePoints_ne_twenty}
+Let $P$ satisfy the standing hypotheses (H) of chapter~\ref{chap:smallcounts}, and suppose $f_0\le
+f_4$. Then $f_0\ne20$.
+\end{lemma}
+\begin{proof}
+\leanok
+\uses{lem:polar-facet-bound, lem:twenty-edges, lem:twenty-f4, lem:twenty-U-zero, lem:twenty-all-prisms, lem:twenty-triangle-count}
+Suppose $f_0=20$. The proof follows L352--L374 in six steps, each a lemma of the section ``The
+twenty-vertex case'' below.
+\begin{enumerate}
+\item Every facet $F$ of $P^\circ$ has $f_0(F)\le f_4/2\le11$ and $f_0(F)\le4f_3(F)-15$
+  (Lemma~\ref{lem:polar-facet-bound}).
+\item Summing over the twenty facets of $P^\circ$: $8f_1\ge f_{04}+300\ge452$, so $f_1\ge58$ and
+  $f_3\le62$ (Lemma~\ref{lem:twenty-edges}).
+\item $G\le U\le2U^\circ$ and $3f_3\ge7f_4+36$, hence $f_4=20$, $f_1=f_3=60$, $N=40$, $T=6$ and $f_2=82$
+  (Lemma~\ref{lem:twenty-f4}).
+\item $a=G+2-U^\circ$ and $G-G^\circ=2(U^\circ-U)$; hence $U=U^\circ\le4$, no facet is a triangle product,
+  and finally $U=U^\circ=G=G^\circ=0$ (Lemma~\ref{lem:twenty-U-zero}).
+\item $f_{04}=160$, and every facet of $P$ is a tetrahedral prism (Lemma~\ref{lem:twenty-all-prisms}).
+\item In a five-polytope all of whose facets are tetrahedral prisms, $f_2\le4f_4$
+  (Lemma~\ref{lem:twenty-triangle-count}(d)).
+\end{enumerate}
+By steps 5 and 6 (with $X=P$ and $f_4=20$ from step 3), $f_2\le80$; by step 3, $f_2=82$. This
+contradiction shows $f_0\ne20$.
+
+\emph{Lean entry (done).} \texttt{KalaiD5/Short/AssemblyTwenty.lean},
+\texttt{KalaiD5.CentralAt.ncard\_extremePoints\_ne\_twenty}: for $P\subseteq E$, $E$ a real vector space
+(\texttt{PolytopeSet P}, \texttt{FullDim P}, \texttt{CentralAt 0 P}, \texttt{finrank $\R$ E = 5},
+\texttt{$\neg$ Hanner P}, \texttt{faceCount P $\le$ 243}) and
+\texttt{hle : (extremePoints $\R$ P).ncard $\le$ f[P, 5]} (this is $f_0\le f_4$, with $f_4$ the number of faces of
+rank $5$; the same reading of $f_0$ as in \texttt{CentralAt.ncard\_extremePoints\_ne\_eighteen}),
+\texttt{(extremePoints $\R$ P).ncard $\ne$ 20}. Proof: from $f_0=20$ and \texttt{hle}, $20\le f_4$;
+\texttt{CentralAt.combEquiv\_typeA\_of\_ncard\_eq\_twenty} (step 5) gives $f_4=20$ and that every facet is
+\texttt{CombEquiv} to the product \texttt{simplexModel 3} $\times$ \texttt{simplexModel 1};
+\texttt{PolytopeSet.natCard\_rank\_three\_le\_four\_mul\_of\_typeA} (step 6) gives $f_2\le4f_4=80$;
+\texttt{CentralAt.twenty\_f4} (step 3) gives $f_2=82$; \texttt{omega} closes.
+\end{proof}
+
+\begin{remark}
+The paragraph L352--L374 is correct: no step fails, and no statement had to be changed. Its unstated
+steps are listed in the remark after each of
+Lemmas~\ref{lem:polar-facet-bound}--\ref{lem:twenty-triangle-count}. The most substantial ones are:
+``by polarity $U=U^\circ$'' (L364) is the same argument with $P$ and $P^\circ$ exchanged, which is
+available only once $f_4=20$ is known (Lemma~\ref{lem:twenty-U-zero}(a),(b)); $U-G\ge2$ (L368) needs
+$g=0$ on simple facets, i.e.\ the exclusion of triangle products at L364--L365
+(Lemma~\ref{lem:twenty-U-zero}(d)); and ``they alternate'' (L373) is made precise through the polygonal
+face figure of a two-face (Lemma~\ref{lem:twenty-triangle-count}(a),(c)).
+\end{remark}
+
+% The proof of lem:assembly-twenty (L352--L374) is expanded into the six lemmas below. Lemma
+% lem:twenty-triangle-count and clause (b) of lem:polar-facet-bound are general polyhedral facts
+% (no central symmetry, no hypothesis (H)).
+
+\section*{The twenty-vertex case}
+
+Face and flag numbers without argument are those of $P$. For a four-polytope $F$,
+$u(F)=f_1(F)-2f_0(F)$ and $g(F)$ are as in Definition~\ref{def:notation}(F); $a$ is the number of
+Lemma~\ref{lem:antipodal-stress} (for any antipodal apex choice; by Lemma~\ref{eq:balance} it does not
+depend on the choice). All quantities are integers; $f_{04}$ is even (Lemma~\ref{lem:euler-five}(c)),
+and identities involving $\tfrac12f_{04}$ are used in their doubled form. ``$P$ satisfies (H)'' refers to
+the standing hypotheses (H) of chapter~\ref{chap:smallcounts}.
+
+\begin{lemma}[Facets of the polar]
+\label{lem:polar-facet-bound}
+\leanok
+\bpsource{kalai\_d5\_reduced.tex:L352--L355}
+\lean{KalaiD5.CentralAt.facet_polar_spec,
+  KalaiD5.CentralAt.existsUnique_vertex_of_facet_polar,
+  KalaiD5.CentralAt.facet_polar_vertex_spec,
+  KalaiD5.CentralAt.neg_notMem_of_mem,
+  KalaiD5.PolytopeSet.ncard_extremePoints_add_charge_le_of_natCard_facets_le_six,
+  KalaiD5.CentralAt.facet_polar_bound_of_le_twenty_two}
+\begin{enumerate}
+\item[(a)] Let $P$ be as in Definition~\ref{def:notation}(P) and let $F$ be a facet of $P^\circ$. Then $F$
+  is a four-polytope and $2f_0(F)\le f_4$. In terms of $P$: $F=\{\ell\in P^\circ:\ell(v)=1\}$ for a unique
+  vertex $v$ of $P$, the vertices of $F$ correspond bijectively to the facets of $P$ containing $v$, and
+  $v$ lies in at most one facet of each antipodal pair $\{G,-G\}$ of facets of $P$.
+\item[(b)] Let $F$ be any four-polytope with $f_3(F)\le6$. Then $f_3(F)\in\{5,6\}$ and
+  \[
+    f_0(F)+u(F)=f_2(F)-f_3(F)\le\binom{f_3(F)}{2}-f_3(F)=4f_3(F)-15 ;
+  \]
+  in particular $f_0(F)\le4f_3(F)-15$. If $f_3(F)=5$, equality holds throughout, with $f_0(F)=5$ and
+  $u(F)=0$.
+\item[(c)] If $P$ is as in (a) and $f_4\le22$ (for instance, $P$ satisfies (H) and $f_0=20$), then every
+  facet $F$ of $P^\circ$ satisfies $f_0(F)\le11$ and $f_0(F)\le4f_3(F)-15$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\leanok
+\uses{lem:centred-faces, lem:euler-five, lem:local, lem:min-eighteen-twenty, def:notation, lib:polar-face-equiv, lib:euler, lib:basic-defs}
+(a) By Lemma~\ref{lem:euler-five}(d), $P^\circ\subseteq V^*$ is a full-dimensional polytope with
+$P^\circ=-P^\circ$ in the five-dimensional space $V^*$, and $f_0(P^\circ)=f_4$. A facet $F$ of $P^\circ$ is
+a face of dimension four, nonempty and different from $P^\circ$. By Lemma~\ref{lem:centred-faces}(a)
+(with $Y=V^*$, $Q=P^\circ$, $K=F$) the vertices of $F$ are vertices of $P^\circ$, the vertices of $P^\circ$
+form $f_0(P^\circ)/2$ antipodal pairs, and $F$ contains at most one vertex of each pair; hence
+$f_0(F)\le f_0(P^\circ)/2=f_4/2$. The description in terms of $P$ is the polar face correspondence
+$G\mapsto G^\diamond=\{\ell\in P^\circ:\ell=1\text{ on }G\}$ (node~\ref{lib:polar-face-equiv}), an
+inclusion-reversing bijection from the faces of $P$ onto those of $P^\circ$ with
+$\operatorname{rk}G+\operatorname{rk}G^\diamond=6$: so $F=\{v\}^\diamond$ for a vertex $v$ of $P$, and the
+vertices of $F$ (the faces of rank $1$ below $F$) are the $G^\diamond$ for the facets $G$ of $P$ containing
+$v$. Since $G\cap-G=\emptyset$ for a facet $G$ of $P$ (Lemma~\ref{lem:centred-faces}(a) for $P$), $v$ lies
+in at most one of $G$, $-G$; this is the same bound, read in $P$.
+
+(b) Write $f_i=f_i(F)$ and $u=u(F)$. Euler's relation $f_0-f_1+f_2-f_3=0$ (node~\ref{lib:euler}) gives
+$f_0+u=f_1-f_0=f_2-f_3$. Each two-face $C$ of $F$ lies in exactly two facets of $F$ and is their
+intersection, so $C\mapsto\{\text{facets of }F\text{ containing }C\}$ is an injection from the two-faces of
+$F$ into the two-element sets of facets of $F$. Hence $f_2\le\binom{f_3}{2}$, i.e.\
+$2(f_0+u)\le f_3(f_3-3)$. Since $f_0\ge5$ (a four-polytope has at least five vertices) and $u\ge0$
+(Lemma~\ref{lem:local}(d)), $f_3(f_3-3)\ge10$, so $f_3\ge5$; with $f_3\le6$, $f_3\in\{5,6\}$. Then
+$f_3(f_3-3)-2(4f_3-15)=(f_3-5)(f_3-6)=0$, so $2(f_0+u)\le2(4f_3-15)$ and $f_0\le f_0+u\le4f_3-15$. If
+$f_3=5$, then $f_0+u\le5$, $f_0\ge5$ and $u\ge0$ force $f_0=5$, $u=0$ and $f_2=10$, so equality holds
+throughout.
+
+(c) By (a), $f_0(F)\le f_4/2\le11$. If $f_3(F)\ge7$, then $4f_3(F)-15\ge13>11\ge f_0(F)$. If
+$f_3(F)\le6$, apply (b). For $P$ satisfying (H) with $f_0=20$, $N\le42$
+(Lemma~\ref{lem:min-eighteen-twenty}) gives $f_4\le22$.
+
+\emph{Library.} (a): \texttt{CentralAt.two\_mul\_ncard\_extremePoints\_le\_of\_isFaceOf} applied to
+\texttt{polar P} (with \texttt{centralAt\_polar}, \texttt{PolytopeSet.polytopeSet\_polar} and
+\texttt{CentralAt.core\_zero}); $f_0(P^\circ)=f_4$ is \texttt{natCard\_rank\_polar} ($(j,k)=(5,1)$) with
+\texttt{PolytopeSet.natCard\_rank\_eq\_one}; a facet is four-dimensional by
+\texttt{Face.finrank\_vectorSpan\_of\_rank\_eq\_add\_one}; the correspondence $G\mapsto G^\diamond$ is
+\texttt{polarFaceEquiv} (only needed for the reading in $P$). (b): \texttt{PolytopeSet.euler\_four};
+\texttt{PolytopeSet.natCard\_ridges\_le\_choose} with $k=2$ (at most $\binom{f_3}{2}$ faces of rank $3$; its
+proof is the injection above); \texttt{PolytopeSet.finrank\_vectorSpan\_add\_one\_le\_ncard} ($f_0\ge5$);
+\texttt{PolytopeSet.charge\_nonneg\_of\_finrank\_eq\_four} ($u\ge0$).
+
+\emph{Lean.} All three clauses are in \texttt{KalaiD5/Short/PolarFacetBound.lean}, with no new
+definitions; subtractions are in $\mathbb{Z}$. (b) is
+\texttt{PolytopeSet.ncard\_extremePoints\_add\_charge\_le\_of\_natCard\_facets\_le\_six}, for any four-polytope
+$X$ in a real vector space ($f_3\in\{5,6\}$, $f_0+\operatorname{charge}X=f_2-f_3\le4f_3-15$, and the
+equality case); the proof is \texttt{interval\_cases} on $f_3\le6$ and \texttt{omega} after the
+library steps above. (a) is \texttt{CentralAt.facet\_polar\_spec}, for $F$ a face of rank $5$ of
+\texttt{polar P}, giving $\operatorname{finrank}\operatorname{span}F=4$ and
+$2f_0(F)\le f_4$ ($F\ne P^\circ$ because the top face has rank $6$). (c) is
+\texttt{CentralAt.facet\_polar\_bound\_of\_le\_twenty\_two}, via (a), (b) and
+\texttt{PolytopeSet.charge\_nonneg\_of\_finrank\_eq\_four}. The reading of (a) in terms of $P$
+($F=\{v\}^\diamond$, vertices of $F$ $\leftrightarrow$ facets of $P$ through $v$, at most one facet of
+each antipodal pair) is formalized in \texttt{KalaiD5/Short/PolarVertexFacets.lean}, with no new
+definitions. \texttt{CentralAt.existsUnique\_vertex\_of\_facet\_polar}: every facet $F$ of \texttt{polar P}
+(a face of rank $5$) is $\{\ell\in P^\circ:\ell(v)=1\}$ for a unique vertex $v$ of $P$; the proof takes
+$G=\texttt{polarFaceEquiv.symm}(F)$, which has rank $1$ by \texttt{rank\_add\_rank\_polarFaceEquiv}
+(sum $6$), so $G=\{v\}$ (\texttt{Face.rank\_eq\_one\_iff}) and $F=\{v\}^\diamond$, and uniqueness is the
+injectivity of \texttt{polarFaceEquiv}. \texttt{CentralAt.facet\_polar\_vertex\_spec}: for a vertex $v$,
+$F=\{v\}^\diamond$ is a face of rank $5$ of \texttt{polar P}, the number of vertices of $F$ is the number
+of rank-$5$ faces of $P$ containing $v$ (\texttt{PolytopeSet.natCard\_rank\_eq\_one},
+\texttt{Face.natCard\_rank\_eq} and the order anti-isomorphism), and the number of rank-$4$ faces of $F$
+is the number of rank-$2$ faces of $P$ containing $v$. The antipodal clause is
+\texttt{CentralAt.neg\_notMem\_of\_mem} for a facet $G\ne P$ (with \texttt{Set.mem\_neg}): $v\in G$ gives
+$-v\notin G$, i.e.\ $v\notin-G$. Only the two inequalities of (a) and (c) are consumed (by
+Lemma~\ref{lem:twenty-edges}).
+\end{proof}
+
+\begin{remark}
+L352--L355 is correct; unstated steps supplied above. (1) ``Each polar facet $F$ thus has at most eleven
+vertices'' uses $f_4\le22$ ($N\le42$) and the half-vertex bound (a), which the manuscript does not state.
+(2) ``Each ridge determines a pair of facets'' is read as the injection in (b): a ridge (two-face) of the
+four-polytope $F$ lies in exactly two facets of $F$ and is their intersection. (3) The identity
+$\binom{f_3}{2}-f_3=4f_3-15$ holds exactly for $f_3\in\{5,6\}$, since the difference is
+$\frac12(f_3-5)(f_3-6)$; for $f_3\ge7$ the binomial bound is too weak, and the bound comes from
+$f_0(F)\le11<13\le4f_3(F)-15$ instead (``immediate at seven or more facets''). At five facets (a simplex)
+the bound holds with equality, $f_0(F)=5=4\cdot5-15$ and $u(F)=0$; at six facets it reads
+$f_0(F)+u(F)\le9$. Fewer than five facets do not occur. (4) Clause (b) uses no symmetry and no dimension
+five; only (a) and (c) concern $P^\circ$.
+\end{remark}
+
+\begin{lemma}[Edges at twenty vertices]
+\label{lem:twenty-edges}
+\leanok
+\bpsource{kalai\_d5\_reduced.tex:L355--L356}
+\lean{KalaiD5.CentralAt.finsum_facets_polar_ncard_eq, KalaiD5.CentralAt.facet_polar_vertex_spec,
+  KalaiD5.CentralAt.twenty_edges}
+\begin{enumerate}
+\item[(a)] \emph{(Polar facets and vertex figures.)} Let $P$ be as in Definition~\ref{def:notation}(P).
+  $P^\circ$ has $f_0$ facets. For the facet $F=\{v\}^\diamond$ of $P^\circ$ dual to a vertex $v$ of $P$,
+  $f_0(F)$ is the number of facets of $P$ containing $v$, and $f_3(F)$ is the number of edges of $P$
+  containing $v$. Summing over all facets $F$ of $P^\circ$,
+  \[
+    \sum_F f_0(F)=f_{04},\qquad \sum_F f_3(F)=2f_1 .
+  \]
+\item[(b)] \emph{(Parity.)} $f_1$ is even (as are all $f_i$ and $f_{04}$).
+\item[(c)] If $P$ satisfies (H) and $f_0=20\le f_4$, then $40\le N\le42$, $f_4\le22$, $f_{04}\ge152$, and
+  \[
+    8f_1\ge f_{04}+300\ge452,\qquad f_1\ge58,\qquad f_3\le62 .
+  \]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\leanok
+\uses{lem:polar-facet-bound, lem:euler-five, lem:min-eighteen-twenty, eq:budgets, def:notation, lib:flag-sums, lib:polar-flags, lib:polar-face-equiv, lib:antipodal-even}
+(a) Flag numbers are sums over faces (node~\ref{lib:flag-sums}): $f_{04}(P^\circ)=\sum_Ff_0(F)$ and
+$f_{34}(P^\circ)=\sum_Ff_3(F)$, the sums over the facets $F$ of $P^\circ$. By polarity
+(node~\ref{lib:polar-flags}, Lemma~\ref{lem:euler-five}(d)), $f_{04}(P^\circ)=f_{04}$. Every ridge of
+$P^\circ$ lies in exactly two facets (node~\ref{lib:flag-sums}), so $f_{34}(P^\circ)=2f_3(P^\circ)=2f_1$;
+and $f_4(P^\circ)=f_0$ (node~\ref{lib:polar-face-equiv}). The local description is the polar face
+correspondence $G\mapsto G^\diamond$, inclusion-reversing with
+$\operatorname{rk}G+\operatorname{rk}G^\diamond=6$: the faces of $F=\{v\}^\diamond$ of rank $1$ (its
+vertices) and of rank $4$ (its facets) are the $G^\diamond$ for the faces $G\ni v$ of $P$ of rank $5$
+(facets) and of rank $2$ (edges), respectively.
+
+(b) Lemma~\ref{lem:euler-five}(c).
+
+(c) $N=20+f_4\ge40$ since $f_4\ge f_0=20$, and $N\le42$ by Lemma~\ref{lem:min-eighteen-twenty}; so
+$f_4\le22$. By Lemma~\ref{eq:budgets}, $f_{04}\ge4N-8\ge152$. By Lemma~\ref{lem:polar-facet-bound}(c),
+$f_0(F)\le4f_3(F)-15$ for each of the $f_0=20$ facets $F$ of $P^\circ$; summing and using (a),
+$f_{04}\le4\cdot2f_1-15\cdot20=8f_1-300$. Hence $8f_1\ge f_{04}+300\ge452$, so $f_1\ge57$ (as
+$8\cdot56=448<452$), and $f_1$ is even by (b), so $f_1\ge58$. Finally $f_3=E-f_1\le120-58=62$.
+
+\emph{Library.} (a): \texttt{PolytopeSet.natCard\_flag\_pair\_eq\_finsum} for \texttt{polar P} with
+$(i,j)=(0,4)$ and $(3,4)$; \texttt{natCard\_flag\_pair\_polar} with $(a,b)=(1,5)$, $(a',b')=(5,1)$;
+\texttt{PolytopeSet.natCard\_flag\_ridge\_facet} for \texttt{polar P} ($k=3$); \texttt{natCard\_rank\_polar}
+with $(j,k)=(2,4)$ and $(1,5)$; \texttt{PolytopeSet.natCard\_rank\_eq\_one} for $f_0(F)$. (b):
+\texttt{CentralAt.even\_natCard\_rank} ($k=2$). (c): \texttt{CentralAt.four\_mul\_sub\_eight\_le\_natCard\_flag\_vertex\_facet}
+(the input of Lemma~\ref{eq:budgets} used here).
+
+\emph{Lean.} \texttt{KalaiD5/Short/AssemblyTwentyEdges.lean}, for $P$ as in
+Definition~\ref{def:notation}(P). (a) is \texttt{CentralAt.finsum\_facets\_polar\_ncard\_eq}: over the
+facets $F$ of \texttt{polar P}, $\sum_F f_0(F)=f_{04}$, $\sum_F f_3(F)=2f_1$, and the number of facets is
+$f_1$ (the Lean $f[P,1]$, i.e.\ $f_0$); proved from \texttt{PolytopeSet.finsum\_vertexSurplus\_facets\_polar},
+\texttt{finsum\_facetSurplus\_facets\_polar} and \texttt{CentralAt.natCard\_rank\_polar\_eq} with
+$(j,k)=(1,5)$. The per-vertex dictionary of (a) is \texttt{CentralAt.facet\_polar\_vertex\_spec}
+(\texttt{KalaiD5/Short/PolarVertexFacets.lean}): for a vertex $v$ of $P$, $F=\{\ell\in P^\circ:\ell(v)=1\}$
+is a face of rank $5$ of \texttt{polar P}, $f_0(F)$ is the number of faces of $P$ of rank $5$ (facets)
+containing $v$, and $f_3(F)$, the number of faces of $F$ of rank $4$, is the number of faces of $P$ of
+rank $2$ (edges) containing $v$; the proof is \texttt{Face.natCard\_rank\_eq} and
+\texttt{PolytopeSet.natCard\_rank\_eq\_one} for the polytope $F$, transported along
+\texttt{polarFaceEquiv}. (b) needs no
+new declaration: it is the existing \texttt{CentralAt.even\_natCard\_rank} with $k=2$
+(node~\ref{lib:antipodal-even}). (c) is \texttt{CentralAt.twenty\_edges}, in $\mathbb{Z}$ and without
+subtraction in $\mathbb{N}$: $N\le42$ is
+\texttt{CentralAt.natCard\_vertices\_add\_facets\_le\_forty\_two} (clause of
+Lemma~\ref{lem:min-eighteen-twenty}), $f_{04}\ge4N-8$ is
+\texttt{CentralAt.four\_mul\_sub\_eight\_le\_flag\_vertex\_facet\_of\_stress}, the bound
+$f_0(F)\le4f_3(F)-15$ of \texttt{CentralAt.facet\_polar\_bound\_of\_le\_twenty\_two} is summed over the
+facets of \texttt{polar P} by \texttt{finsum\_le\_finsum}, and the final step is \texttt{omega}. The
+hypothesis $E\le120$ (\texttt{f[P,2] + f[P,4] $\le$ 120}) is explicit in the Lean statements of $N\le42$
+and (c).
+\end{proof}
+
+\begin{remark}
+L355--L356 is correct; unstated steps supplied above. (1) ``Summing gives $8f_1\ge f_{04}+300$'' uses the
+dictionary (a) between the facets of $P^\circ$ and the vertex figures of $P$, $\sum_Ff_0(F)=f_{04}$ and
+$\sum_Ff_3(F)=2f_1$, and that $P^\circ$ has $f_0=20$ facets ($300=15\cdot20$). (2) ``$\ge452$'' is
+$f_{04}\ge4N-8$ (Lemma~\ref{eq:budgets}) with $N\ge40$, which uses the orientation $f_0\le f_4$.
+(3) ``Hence $f_1\ge58$'': $8f_1\ge452$ gives only $f_1\ge57$; the parity of $f_1$
+(Lemma~\ref{lem:euler-five}(c): negation pairs off the edges) gives $58$. (4) ``$f_3\le62$'' is
+$E\le120$.
+\end{remark}
+
+\begin{lemma}[Twenty facets]
+\label{lem:twenty-f4}
+\leanok
+\bpsource{kalai\_d5\_reduced.tex:L356--L358}
+\lean{KalaiD5.CentralAt.twenty_f4_bounds, KalaiD5.CentralAt.twenty_f4_polar_bounds,
+  KalaiD5.CentralAt.twenty_f4}
+Let $P$ satisfy (H) with $f_0=20\le f_4$. Then:
+\begin{enumerate}
+\item[(a)] $T\le6$, $U\le6$, and $G\le U\le2U^\circ$;
+\item[(b)] $6f_3\ge10f_4+f_{04}\ge14f_4+72$, i.e.\ $3f_3\ge5f_4+\tfrac12f_{04}\ge7f_4+36$;
+\item[(c)] $f_4=20$;
+\item[(d)] $P^\circ$ satisfies (H) with $f_0(P^\circ)=f_4(P^\circ)=20$; moreover $U^\circ\le6$,
+  $G^\circ\le U^\circ\le2U$, and $6f_1\ge10f_0+f_{04}\ge352$, i.e.\ $3f_1\ge176$;
+\item[(e)] $f_1=f_3=60$; hence $N=40$, $E=120$, $T=6$ and $f_2=82$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\leanok
+\uses{lem:twenty-edges, lem:min-eighteen-twenty, eq:budgets, lem:product-links, lem:ridge-excess, eq:ridge-count, lem:euler-five, lem:hanner-facts, def:notation}
+(a) $N=20+f_4\ge40$, so Lemma~\ref{eq:budgets} gives $U\le T\le126-3N\le6$.
+Lemma~\ref{lem:product-links}(b) ($f_0=20$, $U\le7$) gives $G\le U$, and Lemma~\ref{lem:ridge-excess}(c)
+gives $U\le2U^\circ$.
+
+(b) The first line of Lemma~\ref{eq:ridge-count}, doubled, reads $4U^\circ=6f_3-f_{04}-10f_4+2G$, so
+$6f_3-10f_4-f_{04}=2(2U^\circ-G)\ge0$ by (a). By Lemma~\ref{eq:budgets}, $f_{04}\ge4N-8=4f_4+72$.
+
+(c) By Lemma~\ref{lem:twenty-edges}(c), $f_3\le62$, so $14f_4+72\le372$ and $f_4\le21$. Since $f_4$ is
+even (Lemma~\ref{lem:euler-five}(c)) and $f_4\ge f_0=20$, $f_4=20$.
+
+(d) $P^\circ$ satisfies (H) (paragraph (H) of chapter~\ref{chap:smallcounts}, by
+Lemma~\ref{lem:euler-five}(d) and Lemma~\ref{lem:hanner-facts}(e)); $f_0(P^\circ)=f_4=20$ by (c),
+$f_4(P^\circ)=f_0=20$, and $T$, $N=40$ and $f_{04}$ take the same values on $P^\circ$
+(Lemma~\ref{lem:euler-five}(d)). By definition $U(P^\circ)=U^\circ$ and $G(P^\circ)=G^\circ$.
+Lemma~\ref{eq:budgets} for $P^\circ$ gives $U^\circ\le T\le6$; Lemma~\ref{lem:product-links}(b) for $P^\circ$
+($f_0(P^\circ)=20$, $U^\circ\le7$) gives $G^\circ\le U^\circ$; Lemma~\ref{lem:ridge-excess}(c) gives
+$U^\circ\le2U$. The second line of Lemma~\ref{eq:ridge-count}, doubled, reads
+$4U=6f_1-f_{04}-10f_0+2G^\circ$, so $6f_1-10f_0-f_{04}=2(2U-G^\circ)\ge0$; with $f_{04}\ge4N-8=152$,
+$6f_1\ge200+152=352$.
+
+(e) By (b) and (c), $6f_3\ge14\cdot20+72=352$. As $6\cdot58=348<352$, $f_1\ge59$ and $f_3\ge59$; both are
+even (Lemma~\ref{lem:euler-five}(c)), so $f_1,f_3\ge60$, and $f_1+f_3=E\le120$ forces $f_1=f_3=60$. Then
+$N=40$, $E=120$, $T=E-3N+6=6$, and $f_2=E-N+2=82$ (Lemma~\ref{lem:euler-five}(a)).
+
+\emph{Library.} No input beyond the cited lemmas; the parity facts are
+\texttt{CentralAt.even\_natCard\_rank} and \texttt{CentralAt.even\_natCard\_rank\_polar}, and the rest is
+integer arithmetic (\texttt{omega}).
+
+\emph{Lean plan.} \texttt{KalaiD5/Short/AssemblyTwentyF4.lean}: \texttt{CentralAt.twenty\_f4\_bounds}
+(clauses (a)--(c), with (b) as the two inequalities on $10f_4+f_{04}$),
+\texttt{CentralAt.twenty\_f4\_polar\_bounds} (clause (d); it instantiates the Lean forms of
+Lemmas~\ref{eq:budgets} and~\ref{lem:product-links} at \texttt{polar P}) and
+\texttt{CentralAt.twenty\_f4} (clause (e)).
+\end{proof}
+
+\begin{remark}
+L356--L358 is correct; unstated steps supplied above. (1) ``$U\le T\le6$'' is Lemma~\ref{eq:budgets} with
+$N\ge40$. (2) ``The ridge count yields $3f_3\ge5f_4+f_{04}/2$'' needs $2U^\circ\ge G$, which is the chain
+$G\le U\le2U^\circ$ of the preceding sentence; ``$\ge7f_4+36$'' is $f_{04}\ge4N-8$ with $N=20+f_4$.
+(3) ``Forcing $f_4=20$'' uses $f_3\le62$ (Lemma~\ref{lem:twenty-edges}) and the parity of $f_4$.
+(4) ``Dually $3f_1\ge176$'' is the dual line of Lemma~\ref{eq:ridge-count} with the dual chain
+$G^\circ\le U^\circ\le2U$. Its first inequality is Lemma~\ref{lem:product-links}(b) for $P^\circ$, which
+needs $f_0(P^\circ)=20$, i.e.\ $f_4=20$; so the dual step is available only after (c), which fixes the
+order (a)--(e). $U^\circ\le7$ is Lemma~\ref{eq:budgets} for $P^\circ$. (5) ``Evenness and $E\le120$'':
+$3f_i\ge176$ gives $f_i\ge59$, parity gives $60$, and $f_1+f_3\le120$ gives equality. The value
+$f_2=E-N+2=82$, used at L374, is recorded in (e).
+\end{remark}
+
+\begin{lemma}[The charge vanishes at twenty vertices]
+\label{lem:twenty-U-zero}
+\leanok
+\bpsource{kalai\_d5\_reduced.tex:L358--L369}
+\lean{KalaiD5.CentralAt.finsum_pairLift_toricG2_nonneg_of_five,
+  KalaiD5.CentralAt.finrank_negStressSpace_eq_of_ncard_eq_twenty,
+  KalaiD5.CentralAt.finrank_negStressSpace_polar_eq_of_ncard_eq_twenty,
+  KalaiD5.CentralAt.finsum_pairLift_toricG2_sub_polar_eq_of_ncard_eq_twenty,
+  KalaiD5.CentralAt.finsum_pairCharge_polar_eq_of_ncard_eq_twenty,
+  KalaiD5.CentralAt.finsum_pairCharge_le_four_of_ncard_eq_twenty,
+  KalaiD5.CentralAt.not_combEquiv_typeD_of_ncard_eq_twenty,
+  KalaiD5.CentralAt.simple_facet_spec_of_ncard_eq_twenty,
+  KalaiD5.CentralAt.toricG2_sub_charge_le_of_finrank_negStressSpace_le_two,
+  KalaiD5.CentralAt.finsum_pairCharge_eq_zero_of_ncard_eq_twenty}
+Let $P$ satisfy (H) with $f_0=20\le f_4$. Let $a$ be the number of Lemma~\ref{lem:antipodal-stress} for $P$,
+and $a^\circ$ the same number for $P^\circ$ (which is as in Definition~\ref{def:notation}(P) with $V^*$ in
+place of $V$, Lemma~\ref{lem:euler-five}(d)). Then:
+\begin{enumerate}
+\item[(a)] $a=G+2-U^\circ\le2+U-U^\circ$, $a^\circ=G^\circ+2-U\le2+U^\circ-U$, and $G-G^\circ=2(U^\circ-U)$;
+\item[(b)] $U=U^\circ$;
+\item[(c)] $U=U^\circ\le4$;
+\item[(d)] no facet of $P$ is (combinatorially) a triangle product; every simple facet $F$ of $P$ is a
+  simplex or a tetrahedral prism, and $g(F)=0$;
+\item[(e)] $U=U^\circ=0$ and $G=G^\circ=0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\leanok
+\uses{lem:twenty-f4, eq:balance, eq:ridge-count, eq:global, lem:antipodal-stress, lem:product-links, lem:ridge-excess, lem:twenty-nonsimple, lem:four-small, lem:local, lem:centred-faces, lem:euler-five, def:notation}
+By Lemma~\ref{lem:twenty-f4}: $f_0=f_4=20$, $f_1=f_3=60$, $N=40$, $T=6$, $G\le U$ and $G^\circ\le U^\circ$.
+Moreover $G,G^\circ\ge0$ (sums of $g\ge0$, Lemma~\ref{lem:local}(c)), $U,U^\circ\ge0$
+(Lemma~\ref{lem:local}(d)), and $a,a^\circ\ge0$ (dimensions of vector spaces).
+
+(a) Lemma~\ref{eq:balance}, doubled: $4a-2G=f_{04}-4N+8=f_{04}-152$. The first line of
+Lemma~\ref{eq:ridge-count}, doubled: $4U^\circ=6f_3-f_{04}-10f_4+2G=160-f_{04}+2G$. Adding the two,
+$4a-2G+4U^\circ=8+2G$, i.e.\ $a=G+2-U^\circ$; and $G\le U$ gives $a\le2+U-U^\circ$. For $P^\circ$:
+Lemma~\ref{eq:balance} applied to $P^\circ$ gives $4a^\circ-2G^\circ=f_{04}-152$ (as $f_{04}(P^\circ)=f_{04}$ and
+$N(P^\circ)=N$), and the second line of Lemma~\ref{eq:ridge-count} (for $P$), doubled, is
+$4U=6f_1-f_{04}-10f_0+2G^\circ=160-f_{04}+2G^\circ$; adding, $a^\circ=G^\circ+2-U$, and $G^\circ\le U^\circ$ gives
+$a^\circ\le2+U^\circ-U$. Subtracting the two doubled ridge counts gives $4U^\circ-4U=2G-2G^\circ$.
+
+(b) If $U^\circ>U$, then $G=G^\circ+2(U^\circ-U)\ge2$, so $a\ge\min(2,G)=2$ by
+Lemma~\ref{lem:antipodal-stress}(c), while $a\le2+U-U^\circ\le1$ by (a): a contradiction. If $U>U^\circ$, then
+$G^\circ=G+2(U-U^\circ)\ge2$, so $a^\circ\ge2$ by Lemma~\ref{lem:antipodal-stress}(c) for $P^\circ$, while
+$a^\circ\le2+U^\circ-U\le1$: a contradiction. Hence $U=U^\circ$.
+
+(c) Lemma~\ref{eq:global}: $0\le3T-2(U+U^\circ)=18-4U$, so $U\le4$.
+
+(d) Every facet $F$ of $P$ has $f_0(F)\le f_0/2=10$ (Lemma~\ref{lem:centred-faces}(a)). If some facet were
+a triangle product, Lemma~\ref{lem:product-links}(a) would give six antipodal facet pairs of nonsimple
+facets, each with $u\ge1$ (Lemma~\ref{lem:local}(d)), so $U\ge6$, against (c). Hence, by
+Lemma~\ref{lem:four-small}(f), a simple facet is a simplex or a tetrahedral prism, and has $g=0$.
+
+(e) Suppose $U>0$. Since $U^\circ=U$, $2U-U^\circ=U>0$, so some ridge of $P$ is not simple
+(Lemma~\ref{lem:ridge-excess}(c)), and there are two distinct antipodal facet pairs
+$\{F_1,-F_1\}\ne\{F_2,-F_2\}$ consisting of nonsimple facets (Lemma~\ref{lem:ridge-excess}(d)). By (a) and
+(b), $a=G+2-U\le2$, as $G\le U$. For every nonsimple facet $F$, $g(F)\le a\le2$
+(Lemma~\ref{lem:antipodal-stress}(a)), so the exceptional case $g(F)=u(F)\ge3$ of
+Lemma~\ref{lem:twenty-nonsimple}(a) (which applies, as $f_0\le20$) does not occur: $g(F)<u(F)$, i.e.\
+$u(F)-g(F)\ge1$. For a simple facet, $u(F)-g(F)=0-0=0$ by (d). Summing over the antipodal facet pairs,
+$U-G=\sum_P\bigl(u(F)-g(F)\bigr)\ge2$. But $U-G=U^\circ-G=2-a$ by (a) and (b). Hence $a\le0$, so $a=0$;
+then $\min(2,G)\le a=0$ gives $G=0$, and $U=U^\circ=G+2-a=2$. Now Lemma~\ref{lem:twenty-nonsimple}(e)
+($0<U\le2$) gives $U^\circ=2U=4\ne2$: a contradiction. So $U=0$, and $U^\circ=U=0$ by (b). Finally
+$0\le G\le U=0$ and $0\le G^\circ\le U^\circ=0$.
+
+\emph{Library.} No input beyond the cited lemmas and integer arithmetic. For orientation: $a$ is
+\texttt{finrank $\R$ (negStressSpace (twoSkeleton P $\alpha$))} for an antipodal apex choice $\alpha$
+(\texttt{ApexChoice.exists\_isAntipodal}); $G\ge0$ and $U\ge0$ are \texttt{PolytopeSet.toricG2\_nonneg} and
+\texttt{PolytopeSet.charge\_nonneg\_of\_finrank\_eq\_four}, summed; the vertex bound in (d) is
+\texttt{CentralAt.two\_mul\_ncard\_extremePoints\_le\_of\_isFaceOf}; the classification in (d) is
+\texttt{PolytopeSet.combEquiv\_of\_charge\_eq\_zero} with \texttt{CombEquiv.signature\_simplex} and
+\texttt{CombEquiv.signature\_typeA} ($g=0$).
+
+\emph{Lean plan.} \texttt{KalaiD5/Short/AssemblyTwenty*.lean}. Clauses (a)--(d) are in
+\texttt{KalaiD5/Short/AssemblyTwentyCharge.lean} (with $G,G^\circ\ge0$ as
+\texttt{CentralAt.finsum\_pairLift\_toricG2\_nonneg\_of\_five}); clause (e) is
+\texttt{CentralAt.finsum\_pairCharge\_eq\_zero\_of\_ncard\_eq\_twenty} in
+\texttt{KalaiD5/Short/AssemblyTwentyPrisms.lean}, with the per-facet estimate $g(F)-u(F)\le0$
+($\le-1$ if $u(F)>0$) as \texttt{CentralAt.toricG2\_sub\_charge\_le\_of\_finrank\_negStressSpace\_le\_two};
+the two facets of distinct pairs come from
+\texttt{CentralAt.finsum\_pairCharge\_polar\_lt\_two\_mul\_iff} and
+\texttt{CentralAt.exists\_facets\_charge\_pos\_of\_ridgeMoment\_pos}. The polar halves of (a) and (b) use
+Lemmas~\ref{eq:balance} and~\ref{lem:antipodal-stress} at \texttt{polar P} and the second line of
+Lemma~\ref{eq:ridge-count} at $P$; no statement about $(P^\circ)^\circ$ is needed.
+\end{proof}
+
+\begin{remark}
+L358--L369 is correct; unstated steps supplied above. (1) The display $a=G+2-U^\circ\le2+U-U^\circ$,
+$G-G^\circ=2(U^\circ-U)$ is the arithmetic in (a), with $N=40$ and $f_1=f_3=60$, $f_0=f_4=20$; the inequality
+uses $G\le U$ (Lemma~\ref{lem:twenty-f4}(a)). (2) ``If $U^\circ>U$ then $G\ge2$'' uses $G^\circ\ge0$.
+(3) ``By polarity $U=U^\circ$'' is the same argument for $P^\circ$. It needs $f_0(P^\circ)=20$ and
+$G^\circ\le U^\circ$, both from Lemma~\ref{lem:twenty-f4}(d), so it is available only after $f_4=20$. We
+write it out with $a^\circ$ in (a), (b), using the second line of Lemma~\ref{eq:ridge-count} so that no
+bipolar identification is needed. ``$U\le4$, since $U+U^\circ\le9$'' is Lemma~\ref{eq:global}.
+(4) ``Lemma product-links excludes triangle products'': a triangle-product facet would give $U\ge6>4$. Its
+consequence, $g=0$ on simple facets (Lemma~\ref{lem:four-small}(f), applicable as $f_0(F)\le10$), is what
+makes ``$2\le U-G$'' at L368 valid: simple pairs contribute $u-g=0$, nonsimple pairs at least $1$.
+(5) ``Since $g\le a\le2$'': $a\le2$ is (a) with $U=U^\circ$ and $G\le U$; $g\le a$ is
+Lemma~\ref{lem:antipodal-stress}(a); together they exclude the exception $g=u\ge3$ of
+Lemma~\ref{lem:twenty-nonsimple}(a). (6) ``This forces $a=G=0$'' uses $a\ge0$ and $a\ge\min(2,G)$;
+``$U=2$ forces $U^\circ=4$'' is Lemma~\ref{lem:twenty-nonsimple}(e).
+\end{remark}
+
+\begin{lemma}[All facets are tetrahedral prisms]
+\label{lem:twenty-all-prisms}
+\leanok
+\bpsource{kalai\_d5\_reduced.tex:L371--L372}
+\lean{KalaiD5.CentralAt.combEquiv_typeA_of_ncard_eq_twenty}
+Let $P$ satisfy (H) with $f_0=20\le f_4$. Then $f_4=20$, $f_{04}=160$, and every facet $F$ of $P$ is simple
+($u(F)=0$), has $f_0(F)=8$, and is combinatorially a tetrahedral prism $\Delta_3\times\Delta_1$ (in Lean,
+\texttt{CombEquiv F (simplexModel 3 $\times^s$ simplexModel 1)}).
+\end{lemma}
+\begin{proof}
+\leanok
+\uses{lem:twenty-f4, lem:twenty-U-zero, eq:ridge-count, lem:local, lem:four-small, lem:centred-faces, lem:product-links, def:notation, lib:flag-sums}
+By Lemma~\ref{lem:twenty-f4}, $f_4=20$ and $f_3=60$; by Lemma~\ref{lem:twenty-U-zero}(e), $U=U^\circ=G=0$.
+The first line of Lemma~\ref{eq:ridge-count}, doubled, $4U^\circ=6f_3-f_{04}-10f_4+2G$, becomes
+$0=360-f_{04}-200$, so $f_{04}=160$.
+
+\emph{Simple.} $U=\sum_Pu(F)=0$ and every $u(F)\ge0$ (Lemma~\ref{lem:local}(d)), so $u(F)=0$ for every
+facet $F$, i.e.\ every facet is simple (Lemma~\ref{lem:local}(d)).
+
+\emph{Classification.} Every facet has $f_0(F)\le f_0/2=10$ (Lemma~\ref{lem:centred-faces}(a)), so by
+Lemma~\ref{lem:four-small}(f), the classification of simple four-polytopes on at most ten vertices, $F$
+is combinatorially a simplex $\Delta_4$ ($5$ vertices), a tetrahedral prism $\Delta_3\times\Delta_1$ ($8$
+vertices) or a triangle product $\Delta_2\times\Delta_2$ ($9$ vertices). Triangle products are excluded by
+Lemma~\ref{lem:twenty-U-zero}(d): by Lemma~\ref{lem:product-links}(a) one would force $U\ge6$, whereas
+$U=0$. Hence $f_0(F)\in\{5,8\}$, in particular $f_0(F)\le8$, for each of the $20$ facets.
+
+\emph{Averaging.} $f_{04}=\sum_Ff_0(F)$, the sum over all facets (node~\ref{lib:flag-sums}). So
+$\sum_F\bigl(8-f_0(F)\bigr)=8\cdot20-160=0$, with every term $\ge0$; hence $f_0(F)=8$ for every facet. A
+simplex has $5\ne8$ vertices, so every facet is a tetrahedral prism.
+
+\emph{Library.} The classification is \texttt{PolytopeSet.combEquiv\_of\_charge\_eq\_zero} (charge $0$ and at
+most ten vertices give \texttt{simplexModel 4}, \texttt{simplexModel 3 $\times^s$ simplexModel 1} or
+\texttt{simplexModel 2 $\times^s$ simplexModel 2}); the vertex numbers $5,8,9$ are
+\texttt{CombEquiv.signature\_simplex}, \texttt{CombEquiv.signature\_typeA} and
+\texttt{CombEquiv.signature\_typeD}; $f_{04}=\sum_Ff_0(F)$ is \texttt{PolytopeSet.natCard\_flag\_pair\_eq\_finsum}
+($(i,j)=(0,4)$) with \texttt{PolytopeSet.natCard\_rank\_eq\_one}; $U$ as half the sum over all facets is
+\texttt{CentralAt.finsum\_charge\_eq\_two\_mul}; $f_0(F)\le10$ is
+\texttt{CentralAt.two\_mul\_ncard\_extremePoints\_le\_of\_isFaceOf}.
+
+\emph{Lean plan.} \texttt{KalaiD5/Short/AssemblyTwentyPrisms.lean},
+\texttt{CentralAt.combEquiv\_typeA\_of\_ncard\_eq\_twenty}: the conclusion
+$f[P,5]=20\wedge fl[P,1,5]=160\wedge\forall F$ of rank $5$ (charge $0$, $8$ vertices,
+\texttt{CombEquiv F (simplexModel 3 $\times^s$ simplexModel 1)}).
+\end{proof}
+
+\begin{remark}
+L371--L372 is correct; unstated steps supplied above. (1) ``The ridge count gives $f_{04}=160$'' uses
+$U^\circ=G=0$, $f_3=60$ and $f_4=20$. (2) The classification used is Lemma~\ref{lem:four-small}(f): a simple
+four-polytope with at most ten vertices is a simplex, a tetrahedral prism or a triangle product. It applies
+because a facet has at most $f_0/2=10$ vertices, and every facet is simple because $U=0$. (3) ``Each simple
+facet has at most eight vertices'' is the exclusion of the triangle product (nine vertices), which comes
+from Lemma~\ref{lem:product-links}(a); Lemma~\ref{lem:cover}(a) does not apply, since a nine-vertex facet is
+not full ($9<10$). (4) ``So all twenty are tetrahedral prisms'': simplices are excluded by the average,
+$f_{04}=160=8\cdot20$ with each $f_0(F)\le8$.
+\end{remark}
+
+\begin{lemma}[Two-faces of a five-polytope with prism facets]
+\label{lem:twenty-triangle-count}
+\bpsource{kalai\_d5\_reduced.tex:L372--L374}
+\lean{KalaiD5.PolytopeSet.ncard_extremePoints_of_rank_eq_three_of_typeA,
+  KalaiD5.PolytopeSet.even_natCard_facets_ge_of_typeA,
+  KalaiD5.PolytopeSet.natCard_rank_three_le_four_mul_of_typeA}
+Let $X$ be a polytope of dimension five in a real vector space (for instance $X=P$ as in
+Definition~\ref{def:notation}(P)). For a two-face $C$ of $X$ let $l_C$ be the number of facets of $X$
+containing $C$. A \emph{triangle} (\emph{quadrilateral}) is a two-face with three (four) vertices.
+\begin{enumerate}
+\item[(a)] \emph{(Face figure of a two-face.)} For every two-face $C$ of $X$, the faces of $X$ containing
+  $C$, ordered by inclusion, form a poset isomorphic to the face lattice of a polygon, with ranks lowered by
+  $\operatorname{rk}C=3$: the ridges of $X$ containing $C$ correspond to the vertices of the polygon and the
+  facets containing $C$ to its edges. Consequently $l_C\ge3$; exactly $l_C$ ridges of $X$ contain $C$; and
+  the facets containing $C$ can be labelled $F_i$, $i\in\mathbb{Z}/l_C$, so that $R_i=F_i\cap F_{i+1}$ is a
+  ridge of $X$ containing $C$ for every $i$. Moreover $R_{i-1}\ne R_i$, and $R_{i-1},R_i$ are exactly the
+  two facets of the four-polytope $F_i$ that contain $C$.
+\item[(b)] \emph{(The tetrahedral prism.)} Let $K$ be a four-polytope combinatorially equivalent to
+  $\Delta_3\times\Delta_1$. Then $K$ has $8$ vertices and $14$ two-faces, of which $8$ are triangles and $6$
+  quadrilaterals, and $6$ facets, each with $4$ or $6$ vertices (two tetrahedral bases and four triangular
+  prisms). Every triangle of $K$ lies in exactly two facets of $K$: one with $4$ vertices (a base) and one
+  with $6$ vertices (a lateral facet).
+\end{enumerate}
+Suppose now that every facet of $X$ is combinatorially a tetrahedral prism. Then:
+\begin{enumerate}
+\item[(c)] every two-face of $X$ is a triangle or a quadrilateral; every triangle $C$ has $l_C$ even, hence
+  $l_C\ge4$; every quadrilateral $C$ has $l_C\ge3$;
+\item[(d)] if $t$ and $q$ are the numbers of triangles and of quadrilaterals of $X$, then
+  $\sum_{C\text{ triangle}}l_C=8f_4(X)$ and $\sum_{C\text{ quadrilateral}}l_C=6f_4(X)$, so $4t\le8f_4(X)$,
+  $3q\le6f_4(X)$, and
+  \[
+    f_2(X)=t+q\le f_4(X)\Bigl(\frac84+\frac63\Bigr)=4f_4(X) .
+  \]
+  In particular $f_2(X)\le80$ if $f_4(X)=20$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\uses{def:notation, lib:flag-sums, lib:basic-defs}
+Faces of a face $F$ of $X$ are exactly the faces of $X$ contained in $F$, with the same rank and the same
+vertices; so ``two-face of $F$'', ``facet of $F$ containing $C$'' and $f_0$ mean the same in $F$ and in $X$.
+
+(a) The interval $[C,X]$ of the face lattice of $X$ is the face lattice of a polytope of dimension
+$5-2-1=2$ (the face figure of $C$), i.e.\ of a polygon; its vertices are the ridges and its edges are the
+facets containing $C$. A polygon has $l\ge3$ edges and as many vertices, and its edges can be listed
+cyclically so that consecutive edges meet in a vertex; this gives $l_C\ge3$, the number of ridges and the
+labelling. Every ridge of $X$ lies in exactly two facets of $X$ (the diamond property). If $R_{i-1}=R_i$,
+this ridge would lie in $F_{i-1},F_i,F_{i+1}$, which are three distinct facets since $l_C\ge3$; so
+$R_{i-1}\ne R_i$. Both contain $C$ and lie in $F_i$, so they are three-dimensional faces of the
+four-polytope $F_i$ containing its two-face $C$; by the diamond property in $F_i$ there are exactly two such
+faces.
+
+(b) The faces of $\Delta_3\times\Delta_1$ are the products $I\times J$ of nonempty faces of the factors. The
+two-faces are $\tau\times\{j\}$ ($\tau$ a triangle of $\Delta_3$, $j$ a vertex of $\Delta_1$; $4\cdot2=8$
+triangles) and $e\times\Delta_1$ ($e$ an edge of $\Delta_3$; $6$ quadrilaterals). The facets are
+$\Delta_3\times\{j\}$ (two tetrahedra, $4$ vertices) and $\tau\times\Delta_1$ (four triangular prisms, $6$
+vertices). The triangle $\tau\times\{j\}$ lies in exactly the facets $\Delta_3\times\{j\}$ and
+$\tau\times\Delta_1$. All of this transports to $K$ along the combinatorial equivalence, which preserves
+inclusion, rank and the number of vertices of each face.
+
+(c) Every two-face $C$ lies in some facet $F$ (as $l_C\ge3$), and is a two-face of the tetrahedral prism
+$F$, so it has $3$ or $4$ vertices by (b). Let $C$ be a triangle, labelled as in (a). For each $i$, $C$ is a
+triangle of the prism $F_i$, and its two facets in $F_i$ are $R_{i-1}$ and $R_i$ by (a); by (b) exactly one
+of them has four vertices. Put $\tau(i)=1$ if $f_0(R_i)=4$ and $\tau(i)=0$ otherwise. Then
+$\tau(i-1)+\tau(i)=1$ for every $i\in\mathbb{Z}/l_C$: around $C$ the four-vertex ridges (bases) and the
+six-vertex ridges (lateral facets) alternate. Summing over $i$ and reindexing ($i\mapsto i-1$ is a bijection
+of $\mathbb{Z}/l_C$), $2\sum_i\tau(i)=l_C$. So $l_C$ is even, and $l_C\ge3$ gives $l_C\ge4$. For a
+quadrilateral, $l_C\ge3$ by (a).
+
+(d) Double count the finite set of pairs $(C,F)$ with $C$ a triangle of $X$ and $F$ a facet of $X$ containing
+$C$. Grouped by $C$, it has $\sum_{C\text{ triangle}}l_C\ge4t$ elements, by (c); grouped by $F$, it has
+$\sum_F(\text{number of triangles of }F)=8f_4(X)$ elements, by (b). So $4t\le8f_4(X)$. In the same way,
+for quadrilaterals, $3q\le\sum_{C\text{ quadrilateral}}l_C=6f_4(X)$. By (c), $f_2(X)=t+q$, and $t\le2f_4(X)$,
+$q\le2f_4(X)$ give $f_2(X)\le4f_4(X)$. All counts are natural numbers and no subtraction occurs.
+
+\emph{Library.} (a): \texttt{PolytopeSet.exists\_polygonLink} (with $d=5$ and $\operatorname{rk}C=3$; it gives
+$3\le l_C$, the equality of the numbers of ridges and of facets containing $C$, and a labelling of the
+facets containing $C$ by \texttt{ZMod} $l_C$ in which consecutive facets meet exactly in a ridge containing
+$C$); it rests on \texttt{PolytopeSet.exists\_orderIso\_Icc} (the face figure). The diamond property is
+\texttt{PolytopeSet.natCard\_facets\_ge\_ridge} ($k=3$ for $X$, $k=2$ for $F_i$); faces of a face are handled
+by \texttt{Face.ofFace}, \texttt{Face.exists\_ofFace\_eq}, \texttt{Face.rank\_ofFace} and
+\texttt{Face.natCard\_rank\_eq}. (b): \texttt{CombEquiv.typeA\_faces} (face numbers $8,16,14,6$; every
+two-face has $3$ or $4$ vertices; $8$ triangles and $6$ quadrilaterals; every triangle lies in exactly one
+facet with $4$ vertices) and \texttt{CombEquiv.typeA\_ridges} (every facet has $4$ or $6$ vertices), with
+\texttt{PolytopeSet.natCard\_facets\_ge\_ridge} for $K$ ($k=2$). For $X=P$, $l_C\ge3$ is also
+\texttt{PolytopeSet.three\_le\_natCard\_facets\_ge\_twoFace}. (d): the fibre count behind
+\texttt{PolytopeSet.natCard\_flag\_pair\_eq\_finsum}, restricted to triangles (resp.\ quadrilaterals), or
+mathlib's \texttt{Finset.sum\_card\_bipartiteAbove\_eq\_sum\_card\_bipartiteBelow}.
+
+\emph{Lean plan.} No central symmetry and no hypothesis (H) are used: a general file under
+\texttt{KalaiD5/Short/} for a polytope \texttt{X} with \texttt{finrank $\R$ (vectorSpan $\R$ X) = 5}, the
+hypothesis that every face of rank $5$ is \texttt{CombEquiv} to \texttt{simplexModel 3 $\times^s$
+simplexModel 1}, and the conclusion that the number of faces of rank $3$ is at most $4$ times the number of
+faces of rank $5$.
+\end{proof}
+
+\begin{remark}
+L372--L374 is correct; unstated steps supplied above. (1) ``At a triangle each incident prism has one base
+and one lateral ridge'' is (b): a base is a facet $\Delta_3\times\{j\}$ of the prism (a tetrahedron, four
+vertices), a lateral ridge a facet $\tau\times\Delta_1$ (a triangular prism, six vertices). (2) ``They
+alternate'': the manuscript does not say along what, or why. The precise statement is (c): the facets and
+ridges containing the triangle $C$ form the cycle of its polygonal face figure (a); consecutive facets
+$F_{i-1},F_i$ share the ridge $R_{i-1}$; whether a ridge is a base or lateral is decided by its own number of
+vertices, so it is the same in both facets sharing it; and each $F_i$ has one base and one lateral ridge at
+$C$. Hence the types alternate along the cycle and $l_C$ is even; ``requiring at least four prisms'' is
+$l_C\ge3$ and even. (3) ``Each square lies in at least three'' is $l_C\ge3$ for every two-face, from the face
+figure; no prism structure is used. (4) ``$f_2\le20(8/4+6/3)$'' presupposes that every two-face of $P$ is a
+triangle or a quadrilateral (it lies in a prism facet) and is the double counting (d), in natural numbers.
+(5) For the Lean proof, the parity in (c) may equally be obtained without the cyclic labelling: each facet
+containing $C$ contains exactly one four-vertex ridge containing $C$, and each such ridge lies in exactly two
+facets (both containing $C$), so $l_C$ is twice the number of four-vertex ridges containing $C$. Either
+route uses only the library facts named in the proof, and $l_C\ge3$ is needed in both.
+\end{remark}
+
+% The proof of lem:assembly-eighteen (L341--L350) is expanded into the five lemmas below.
+
+\section*{The eighteen-vertex case}
+
+Face and flag numbers without argument are those of $P$. Every facet $F$ of $P$ is a four-polytope; $u(F)$
+and $g(F)$ are as in Definition~\ref{def:notation}(F), and $D(F^\circ)$ is the number
+$z(F)=f_{03}(F)-4f_0(F)-u(F)$ (Lemma~\ref{lem:local}, paragraph ``The polar''). \emph{Counting units:}
+$\sum_F$ runs over the $f_4$ facets of $P$, and $\sum_P$ over the $f_4/2$ antipodal facet pairs
+$\{F,-F\}$ (Definition~\ref{def:notation}(S)); a pair is one unit, not two facets. All quantities are
+integers, and identities involving halves are used in doubled form. ``$P$ satisfies (H)'' refers to the
+standing hypotheses (H) of chapter~\ref{chap:smallcounts}.
+
+\begin{lemma}[Facets at eighteen vertices]
+\label{lem:eighteen-facets}
+\leanok
+\bpsource{kalai\_d5\_reduced.tex:L341--L342, L345}
+\lean{KalaiD5.CentralAt.facet_standing_of_ncard_le_twenty,
+  KalaiD5.CentralAt.isFullFacet_of_ncard_facet_eq_nine,
+  KalaiD5.CentralAt.combEquiv_simplexModel_of_charge_eq_zero_of_ncard_eq_eighteen}
+Let $F$ be a facet of $P$.
+\begin{enumerate}
+\item[(a)] If $P$ is as in Definition~\ref{def:notation}(P) and $f_0=18$, then $2f_0(F)\le f_0$, i.e.\
+  $f_0(F)\le9$.
+\item[(b)] If $P$ is as in (a) and $f_0(F)=9$, then $F$ is full (Definition~\ref{def:full-cover}): every
+  vertex of $P$ lies in $F$ or in $-F$.
+\item[(c)] If $P$ satisfies (H) with $f_0=18$ and $F$ is simple ($u(F)=0$), then $F$ is (combinatorially) a
+  simplex; in particular $f_0(F)=5$ and $g(F)=0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\leanok
+\uses{lem:centred-faces, def:full-cover, lem:four-small, lem:small-vertices, lem:cover, lem:local, def:notation, lib:product-types, lib:full-triangle-product, lib:euler}
+A facet $F$ is a nonempty face with $F\ne P$, and a four-polytope.
+
+(a) By Lemma~\ref{lem:centred-faces}(a) (with $Y=V$, $Q=P$, $K=F$), $F\cap-F=\emptyset$, the vertices of $P$
+form $f_0/2=9$ antipodal pairs $\{v,-v\}$, the vertices of $F$ are the vertices of $P$ lying in $F$, and $F$
+contains at most one vertex of each pair. Equivalently: $\operatorname{vert}F$ and
+$-\operatorname{vert}F=\operatorname{vert}(-F)$ are disjoint subsets of $\operatorname{vert}P$ (disjoint since
+$F\cap-F=\emptyset$; contained in $\operatorname{vert}P$ since $-\operatorname{vert}P=\operatorname{vert}P$),
+each with $f_0(F)$ elements. Hence $2f_0(F)\le f_0=18$.
+
+(b) \emph{Why nine vertices means full.} If $f_0(F)=9$, the disjoint union
+$\operatorname{vert}F\cup-\operatorname{vert}F$ has $2\cdot9=18=f_0$ elements and lies in the $18$-element
+set $\operatorname{vert}P$, so it equals $\operatorname{vert}P$. Thus every vertex $v$ of $P$ satisfies
+$v\in F$ or $-v\in F$, i.e.\ $v\in F\cup-F$, which is fullness (Definition~\ref{def:full-cover}). In terms
+of pairs: if some pair $\{v,-v\}$ had no vertex in $F$, the nine vertices of $F$ would lie in the remaining
+eight pairs, at most one in each, which is impossible.
+
+(c) $f_0(F)\le9\le10$ by (a), so Lemma~\ref{lem:four-small}(f) applies: the simple four-polytope $F$ is
+combinatorially a simplex, with $(f_0,g)=(5,0)$, a tetrahedral prism, with $(8,0)$, or a triangle product,
+with $(9,1)$. A tetrahedral prism is excluded by Lemma~\ref{lem:small-vertices}(c) ($f_0=18$). A triangle
+product has $f_0(F)=9$, so $F$ is full by (b), and Lemma~\ref{lem:cover}(a) excludes a full triangle
+product. Hence $F$ is a simplex, $f_0(F)=5$, $g(F)=0$, and $u(F)=0$ (Lemma~\ref{lem:local}(d)).
+
+\emph{Library.} A facet is a four-polytope: \texttt{IsFaceOf.polytopeSet} and
+\texttt{Face.finrank\_vectorSpan\_of\_rank\_eq\_add\_one}; $F\ne P$: \texttt{Face.coe\_ne\_of\_rank\_eq\_finrank};
+$f_0=|\operatorname{vert}P|$: \texttt{PolytopeSet.natCard\_rank\_eq\_one}. (a):
+\texttt{CentralAt.two\_mul\_ncard\_extremePoints\_le\_of\_isFaceOf} (hypotheses \texttt{PolytopeSet P},
+\texttt{CentralAt 0 P}, \texttt{IsFaceOf F P}, $F\ne P$; conclusion $2|\operatorname{vert}F|\le|\operatorname{vert}P|$).
+(b): \texttt{CentralAt.isFullFacet\_of\_two\_mul\_ncard\_extremePoints\_eq} (hypotheses \texttt{PolytopeSet P},
+\texttt{FullDim P}, \texttt{CentralAt 0 P}, \texttt{F.rank = finrank $\R$ V},
+$2|\operatorname{vert}F|=|\operatorname{vert}P|$; conclusion \texttt{IsFullFacet F}; its proof is the counting
+in (b)). (c): \texttt{PolytopeSet.combEquiv\_of\_charge\_eq\_zero} (charge $0$, at most ten vertices; three
+\texttt{CombEquiv} alternatives), \texttt{CombEquiv.signature\_simplex} ($|\operatorname{vert}F|=5$,
+\texttt{toricG2 F = 0}, \texttt{charge F = 0}), \texttt{CombEquiv.signature\_typeD} ($|\operatorname{vert}F|=9$),
+the Lean form of Lemma~\ref{lem:small-vertices}(c), and \texttt{CentralAt.not\_combEquiv\_two\_two\_of\_faceCount\_le}
+(Lemma~\ref{lem:cover}(a); its hypothesis \texttt{faceCount P $\le$ 243} is part of (H)).
+
+\emph{Lean entry (done).} \texttt{KalaiD5/Short/EighteenFacets.lean}: (a) needs no new declaration: it is
+\texttt{KalaiD5.CentralAt.facet\_standing\_of\_ncard\_le\_twenty} (third conjunct) with
+\texttt{h20} from $f_0=18$. (b) is \texttt{KalaiD5.CentralAt.isFullFacet\_of\_ncard\_facet\_eq\_nine} (hypotheses
+(P), \texttt{(extremePoints $\R$ P).ncard = 18}, \texttt{F.rank = 5},
+\texttt{(extremePoints $\R$ (F : Set V)).ncard = 9}), by
+\texttt{CentralAt.isFullFacet\_of\_two\_mul\_ncard\_extremePoints\_eq}.
+\texttt{KalaiD5/Short/EighteenPairSum.lean}: (c) is
+\texttt{KalaiD5.CentralAt.combEquiv\_simplexModel\_of\_charge\_eq\_zero\_of\_ncard\_eq\_eighteen} (hypotheses (H),
+\texttt{(extremePoints $\R$ P).ncard = 18}, \texttt{F.rank = 5}, \texttt{charge (F : Set V) = 0}; conclusion
+\texttt{CombEquiv (F : Set V) (simplexModel 4)}, \texttt{vertexSurplus (F : Set V) = 0} and
+\texttt{toricG2 (F : Set V) = 0}). Proof: $f_0(F)\le9$ from \texttt{facet\_standing\_of\_ncard\_le\_twenty};
+\texttt{PolytopeSet.combEquiv\_of\_charge\_eq\_zero}; the prism by
+\texttt{CentralAt.not\_combEquiv\_typeA\_of\_ncard\_eq\_eighteen}; the triangle product by
+\texttt{CombEquiv.signature\_typeD} ($f_0(F)=9$), \texttt{isFullFacet\_of\_ncard\_facet\_eq\_nine} and
+\texttt{CentralAt.not\_combEquiv\_two\_two\_of\_faceCount\_le}; the values by \texttt{CombEquiv.signature\_simplex}.
+\end{proof}
+
+\begin{lemma}[The facet inequality at eighteen vertices]
+\label{lem:eighteen-facet-claim}
+\leanok
+\bpsource{kalai\_d5\_reduced.tex:L342--L345}
+\lean{KalaiD5.CentralAt.vertexSurplus_add_toricG2_le_two_mul_charge_of_charge_pos,
+  KalaiD5.CentralAt.vertexSurplus_add_toricG2_le_two_mul_charge_of_ncard_eq_eighteen}
+Let $P$ satisfy (H) with $f_0=18$. Then every facet $F$ of $P$ satisfies
+\[
+  f_0(F)-5+g(F)\le2u(F),\qquad\text{equivalently}\qquad f_0(F)-5\le u(F)+\bigl(u(F)-g(F)\bigr).
+\]
+\end{lemma}
+\begin{proof}
+\leanok
+\uses{lem:eighteen-facets, lem:four-small, lem:local, lem:cover, def:full-cover, def:notation, lib:local-defs, lib:local-g, lib:local-nonneg, lib:local-small-charge, lib:stress-dimension}
+Write $f_0=f_0(F)$, $f_3=f_3(F)$, $u=u(F)$, $g=g(F)$, $z=z(F)=D(F^\circ)$ (in this proof only, $f_0$ is
+$f_0(F)$, not $f_0(P)=18$).
+
+\emph{Simple $F$.} By Lemma~\ref{lem:eighteen-facets}(c), $f_0=5$ and $g=u=0$; both sides are $0$.
+
+\emph{Nonsimple $F$.} Then $u\ge1$ ($u\ge0$, and $u=0$ iff $F$ is simple, Lemma~\ref{lem:local}(d)).
+The inputs are:
+\begin{itemize}
+\item $f_0\le9$ (Lemma~\ref{lem:eighteen-facets}(a));
+\item $g<u$, i.e.\ $u-g\ge1$ (Lemma~\ref{lem:four-small}(h): $F$ is not simple and $f_0\le9$);
+\item $g\ge0$ (Lemma~\ref{lem:local}(c)), hence $u-g\le u$;
+\item $z=3f_3-10-(f_0+u-g)$ (Lemma~\ref{lem:local}(a)) and $z\ge0$ (Definition~\ref{def:notation}(D);
+  $D(F^\circ)$ is $z$);
+\item if $u=1$ then $z\le1$ (Lemma~\ref{lem:local}(h));
+\item if $f_0=9$ then $F$ is full (Lemma~\ref{lem:eighteen-facets}(b)), and then $1\le u\le2$ implies
+  $f_0+u-g\ne10$ (Lemma~\ref{lem:cover}(c)).
+\end{itemize}
+Suppose the inequality fails: $f_0-5+g>2u$, i.e.\ $u+(u-g)<f_0-5\le4$; in integers,
+$u+(u-g)\le\min(3,f_0-6)$.
+\begin{enumerate}
+\item \emph{$u-g=1$.} If $u-g\ge2$, then $u\ge u-g\ge2$, so $u+(u-g)\ge4>3$. Hence $u-g=1$, i.e.\ $g=u-1$.
+\item \emph{$u\le2$ and $f_0\in\{8,9\}$.} Now $u+1\le3$ gives $u\le2$, and $u+1\le f_0-6$ with $u\ge1$ gives
+  $f_0\ge8$; with $f_0\le9$, $f_0\in\{8,9\}$.
+\item \emph{$f_0=8$ is impossible.} Then $u+1\le f_0-6=2$, so $u=1$ and $g=0$. Hence
+  $z=3f_3-10-(8+1-0)=3f_3-19$. With $0\le z\le1$ ($z\ge0$; $z\le1$ as $u=1$), $19\le3f_3\le20$. \emph{Residue
+  argument:} $3f_3-19\equiv-19\equiv2\pmod3$, while $0\equiv0$ and $1\equiv1\pmod3$; so
+  $3f_3-19\notin\{0,1\}$, a contradiction. (Equivalently, no multiple of $3$ lies in $\{19,20\}$.)
+\item \emph{$f_0=9$ is impossible.} Then $F$ is full, $1\le u\le2$ by step 2, and $f_0+u-g=9+1=10$ by
+  step 1, contradicting Lemma~\ref{lem:cover}(c).
+\end{enumerate}
+Hence the inequality holds for every facet.
+
+\emph{Library.} $u=$ \texttt{charge F}, $g=$ \texttt{toricG2 F}, $f_0(F)-5=$ \texttt{vertexSurplus F},
+$f_3(F)-5=$ \texttt{facetSurplus F}, $z=$ \texttt{flagDefect F} (node~\ref{lib:local-defs}). The identity of
+Lemma~\ref{lem:local}(a) is \texttt{PolytopeSet.toricG2\_eq\_of\_finrank\_eq\_four}:
+$g=v-3e+z+u$ with $v=f_0(F)-5$, $e=f_3(F)-5$, i.e.\ $z=3f_3-10-(f_0+u-g)$. $u\ge0$:
+\texttt{PolytopeSet.charge\_nonneg\_of\_finrank\_eq\_four}; $g\ge0$: \texttt{PolytopeSet.toricG2\_nonneg} (with
+$3\le4$); $z\ge0$: \texttt{PolytopeSet.flagDefect\_nonneg}; $z\le1$ at $u=1$:
+\texttt{PolytopeSet.flagDefect\_le\_one\_of\_charge\_eq\_one}; $g\le u-1$ for $u>0$ and $f_0(F)\le9$:
+\texttt{PolytopeSet.toricG2\_le\_charge\_sub\_one\_of\_nine} (hypothesis \texttt{vertexSurplus F $\le$ 4}).
+
+\emph{Lean entry (done).} \texttt{KalaiD5/Short/EighteenFacets.lean} (nonsimple case):
+\texttt{KalaiD5.CentralAt.vertexSurplus\_add\_toricG2\_le\_two\_mul\_charge\_of\_charge\_pos} (hypotheses (H),
+\texttt{(extremePoints $\R$ P).ncard = 18}, \texttt{F.rank = 5}, \texttt{0 < charge (F : Set V)}; conclusion in
+$\mathbb Z$). Steps: $f_0\le9$ from \texttt{facet\_standing\_of\_ncard\_le\_twenty}; $g\le u-1$ from
+\texttt{PolytopeSet.toricG2\_le\_charge\_sub\_one\_of\_nine}; $g\ge0$ from \texttt{PolytopeSet.toricG2\_nonneg};
+$g=v-3e+z+u$ from \texttt{PolytopeSet.toricG2\_eq\_of\_finrank\_eq\_four}; $z\ge0$ from
+\texttt{PolytopeSet.flagDefect\_nonneg}; $z\le1$ at $u=1$ from
+\texttt{PolytopeSet.flagDefect\_le\_one\_of\_charge\_eq\_one}; for $f_0=9$,
+\texttt{CentralAt.isFullFacet\_of\_ncard\_facet\_eq\_nine} and
+\texttt{CentralAt.ncard\_add\_charge\_sub\_toricG2\_ne\_ten}; then \texttt{omega} after \texttt{generalize}
+(which performs the residue argument: $0=3-3e+z+1$ with $z\in\{0,1\}$ has no integer solution $e$).
+\texttt{KalaiD5/Short/EighteenPairSum.lean}: the full inequality is
+\texttt{KalaiD5.CentralAt.vertexSurplus\_add\_toricG2\_le\_two\_mul\_charge\_of\_ncard\_eq\_eighteen} (same
+hypotheses, without \texttt{0 < charge}; conclusion
+\texttt{vertexSurplus (F : Set V) + toricG2 (F : Set V) $\le$ 2 * charge (F : Set V)}): if
+\texttt{charge F = 0} it follows from Lemma~\ref{lem:eighteen-facets}(c)
+(\texttt{combEquiv\_simplexModel\_of\_charge\_eq\_zero\_of\_ncard\_eq\_eighteen}); otherwise it is the
+nonsimple case; \texttt{PolytopeSet.charge\_nonneg\_of\_finrank\_eq\_four} gives $u\ge0$.
+\end{proof}
+
+\begin{lemma}[The pair sum at eighteen vertices]
+\label{lem:eighteen-pair-sum}
+\leanok
+\bpsource{kalai\_d5\_reduced.tex:L345--L346}
+\lean{KalaiD5.CentralAt.two_mul_finsum_pairLift_vertexSurplus,
+  KalaiD5.CentralAt.pair_sum_of_ncard_eq_eighteen,
+  KalaiD5.CentralAt.natCard_facets_eq_of_ncard_eq_eighteen}
+\begin{enumerate}
+\item[(a)] Let $P$ be as in Definition~\ref{def:notation}(P). Then $f_0(-F)=f_0(F)$ for every facet $F$, so
+  $\sum_P\bigl(f_0(F)-5\bigr)$, a sum over the $f_4/2$ antipodal facet pairs with either member $F$ of each
+  pair, is well defined, and
+  \[
+    2\sum_P\bigl(f_0(F)-5\bigr)=\sum_F\bigl(f_0(F)-5\bigr)=f_{04}-5f_4,\qquad\text{i.e.}\qquad
+    \sum_P\bigl(f_0(F)-5\bigr)=\tfrac12(f_{04}-5f_4).
+  \]
+\item[(b)] Let $P$ satisfy (H) with $f_0=18$. Then
+  \[
+    2(2U-G)\ge f_{04}-5f_4\ge64-f_4,\qquad\text{i.e.}\qquad 2U-G\ge\tfrac12(f_{04}-5f_4)\ge\tfrac12(64-f_4).
+  \]
+\item[(c)] Let $P$ satisfy (H) with $f_0=18$. Then $G\ge0$, $64-f_4\le4U$, $U\le T\le72-3f_4$, $f_4\le20$, and
+  $f_4\in\{18,20\}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\leanok
+\uses{lem:eighteen-facet-claim, eq:budgets, lem:min-eighteen-twenty, lem:euler-five, lem:local, lem:centred-faces, def:notation, lib:flag-sums, lib:antipodal-pairs, lib:pair-sums, lib:antipodal-even}
+(a) Negation is a linear isomorphism of $V$ mapping $P$ to $P$; it maps the facet $F$ onto the facet $-F$ and
+$\operatorname{vert}F$ bijectively onto $\operatorname{vert}(-F)$, so $f_0(-F)=f_0(F)$. Flag pairs grouped by
+the facet give $f_{04}=\sum_Ff_0(F)$ (node~\ref{lib:flag-sums}; the vertices of the face $F$ are its faces of
+rank $1$), so $\sum_F\bigl(f_0(F)-5\bigr)=f_{04}-5f_4$. Each antipodal pair $\{F,-F\}$ consists of two distinct
+facets ($F\cap-F=\emptyset$ and $F\ne\emptyset$, Lemma~\ref{lem:centred-faces}(a)), and every facet lies in
+exactly one pair; so for the negation-invariant function $F\mapsto f_0(F)-5$ the sum over all facets is twice
+the sum over pairs (the factor of two, node~\ref{lib:antipodal-pairs}). This gives (a). (Both $f_{04}$ and $f_4$ are even,
+Lemma~\ref{lem:euler-five}(c), so $\frac12(f_{04}-5f_4)$ is an integer; it is not needed below.)
+
+(b) Put $\varphi(F)=2u(F)-g(F)-\bigl(f_0(F)-5\bigr)$. It is negation-invariant ($u$, $g$, $f_0$ are, as $-F$
+is a linear image of $F$; Definition~\ref{def:notation}(S)), and $\varphi(F)\ge0$ for every facet $F$ by
+Lemma~\ref{lem:eighteen-facet-claim}. Summing over the antipodal facet pairs (each term $\ge0$),
+\[
+  0\le\sum_P\varphi(F)=2U-G-\sum_P\bigl(f_0(F)-5\bigr),
+\]
+and doubling with (a), $2(2U-G)\ge f_{04}-5f_4$. Lemma~\ref{eq:budgets} (first inequality, $f_{04}\ge4N-8$,
+which holds for every $P$ as in Definition~\ref{def:notation}(P)) with $N=f_0+f_4=18+f_4$ gives
+$f_{04}\ge64+4f_4$, so $f_{04}-5f_4\ge64-f_4$.
+
+(c) $G=\sum_Pg(F)\ge0$, since $g(F)\ge0$ for every facet (Lemma~\ref{lem:local}(c)). Hence by (b)
+$4U\ge2(2U-G)\ge64-f_4$. Lemma~\ref{eq:budgets} (the clause $U\le T\le126-3N$, which uses $E\le120$) gives
+$U\le T\le126-3(18+f_4)=72-3f_4$. So $64-f_4\le4U\le288-12f_4$, i.e.\ $11f_4\le224$, and $f_4\le20$
+($11\cdot21=231>224$). By Lemma~\ref{lem:min-eighteen-twenty}, $f_4\ge18$; by Lemma~\ref{lem:euler-five}(c),
+$f_4$ is even. Hence $f_4\in\{18,20\}$. (The manuscript's form is $\frac14(64-f_4)\le U\le72-3f_4$.)
+
+\emph{Library.} (a): \texttt{CentralAt.two\_mul\_finsum\_pairLift\_vertexSurplus} (hypotheses (P); conclusion
+$2\sum_{\pi\in\texttt{AntipodalPairs P 5}}\texttt{pairLift vertexSurplus vertexSurplus\_neg}\ \pi
+=f_{04}-5f_4$, with $f_{04}$ as \texttt{fl[P,1,5]}); behind it \texttt{PolytopeSet.finsum\_vertexSurplus\_facets}
+($\sum_F(f_0(F)-5)=f_{04}-5f_4$, from \texttt{PolytopeSet.natCard\_flag\_pair\_eq\_finsum}) and
+\texttt{CentralAt.finsum\_eq\_two\_mul\_finsum\_pairLift} ($k=5$), with \texttt{vertexSurplus\_neg}. (b):
+$U$ is \texttt{chargeSum P} $=\sum_{\pi}\texttt{pairCharge}\ \pi$ over \texttt{AntipodalPairs P 5};
+$G$ is $\sum_\pi\texttt{pairLift toricG2 toricG2\_neg}\ \pi$; sums over all facets are converted by
+\texttt{CentralAt.finsum\_charge\_eq\_two\_mul} and \texttt{CentralAt.finsum\_eq\_two\_mul\_finsum\_pairLift}
+($\varphi=$ \texttt{toricG2}, \texttt{vertexSurplus}); \texttt{charge\_neg}, \texttt{toricG2\_neg},
+\texttt{vertexSurplus\_neg} give negation invariance; $f_{04}\ge4N-8$ is
+\texttt{CentralAt.four\_mul\_sub\_eight\_le\_natCard\_flag\_vertex\_facet} (hypotheses (P); conclusion
+\texttt{4 * (f[P,1] + f[P,5]) - 8 $\le$ fl[P,1,5]} in $\mathbb{Z}$). (c): \texttt{PolytopeSet.toricG2\_nonneg};
+$U\le T\le126-3N$ is the Lean form of Lemma~\ref{eq:budgets}; parity is \texttt{CentralAt.even\_natCard\_rank}
+($k=5$).
+
+\emph{Lean entry (done).} \texttt{KalaiD5/Short/EighteenPairSum.lean}. (a) is
+\texttt{KalaiD5.CentralAt.two\_mul\_finsum\_pairLift\_vertexSurplus}. (b) is
+\texttt{KalaiD5.CentralAt.pair\_sum\_of\_ncard\_eq\_eighteen} (hypotheses (H),
+\texttt{(extremePoints $\R$ P).ncard = 18}; conclusion, in $\mathbb{Z}$, with
+$U=\sum^f_{\pi}\texttt{pairCharge}\ \pi$ and $G=\sum^f_\pi\texttt{pairLift toricG2 toricG2\_neg}\ \pi$ over
+\texttt{AntipodalPairs P 5}:
+\texttt{fl[P,1,5] - 5 * f[P,5] $\le$ 2 * (2 * U - G)} and \texttt{64 - f[P,5] $\le$ 2 * (2 * U - G)}). Proof: the
+facet inequality of Lemma~\ref{lem:eighteen-facet-claim} summed over all facets (\texttt{finsum\_le\_finsum},
+\texttt{finsum\_add\_distrib}, \texttt{mul\_finsum}; finiteness from \texttt{PolytopeSet.finite\_face}), each sum
+rewritten by \texttt{CentralAt.finsum\_eq\_two\_mul\_finsum\_pairLift} with \texttt{vertexSurplus\_neg},
+\texttt{toricG2\_neg}, \texttt{charge\_neg}; \texttt{two\_mul\_finsum\_pairLift\_vertexSurplus}; and the first
+clause of \texttt{CentralAt.budgets} (with \texttt{PolytopeSet.faceCount\_le\_243\_iff} for $E\le120$ and
+\texttt{PolytopeSet.natCard\_rank\_eq\_one} for $f_0=18$); then \texttt{linarith}. (c) is
+\texttt{KalaiD5.CentralAt.natCard\_facets\_eq\_of\_ncard\_eq\_eighteen} (hypotheses (H),
+\texttt{(extremePoints $\R$ P).ncard = 18}; conclusion \texttt{0 $\le$ G $\wedge$ 64 - f[P,5] $\le$ 4 * U
+$\wedge$ U $\le$ 72 - 3 * f[P,5] $\wedge$ (f[P,5] = 18 $\vee$ f[P,5] = 20)}). Proof: $G\ge0$ by
+\texttt{finsum\_nonneg} and \texttt{PolytopeSet.toricG2\_nonneg} on facets; (b); \texttt{CentralAt.budgets};
+\texttt{CentralAt.eighteen\_le\_natCard\_facets}; \texttt{CentralAt.even\_natCard\_rank}; \texttt{omega}.
+\end{proof}
+
+\begin{lemma}[No $(18,18)$]
+\label{lem:eighteen-eighteen}
+\leanok
+\bpsource{kalai\_d5\_reduced.tex:L346--L347, L349--L350}
+\lean{KalaiD5.CentralAt.false_of_ncard_eq_eighteen_of_natCard_facets_eq_eighteen}
+There is no $P$ satisfying (H) with $f_0=f_4=18$.
+\end{lemma}
+\begin{proof}
+\leanok
+\uses{lem:eighteen-pair-sum, eq:budgets, lem:euler-five, lem:hanner-facts, def:notation, lib:polar-face-equiv, lib:polar-face-count, lib:hanner-polar}
+Suppose $P$ satisfies (H) with $f_0=f_4=18$; then $N=36$.
+
+\emph{The side of $P$.} By Lemma~\ref{lem:eighteen-pair-sum}(b), $2(2U-G)\ge64-18=46$, so $2U-G\ge23$.
+
+\emph{The side of $P^\circ$.} $P^\circ\subseteq V^*$ satisfies (H) (paragraph (H) of
+chapter~\ref{chap:smallcounts}: Lemma~\ref{lem:euler-five}(d) and Lemma~\ref{lem:hanner-facts}(e)), and
+$f_0(P^\circ)=f_4=18$, $f_4(P^\circ)=f_0=18$ (Lemma~\ref{lem:euler-five}(d)). By
+Definition~\ref{def:notation}(O), $U(P^\circ)=U^\circ$ and $G(P^\circ)=G^\circ$. So
+Lemma~\ref{lem:eighteen-pair-sum}(b) applied to $P^\circ$ (whose own facet inequality,
+Lemma~\ref{lem:eighteen-facet-claim} for $P^\circ$, is included) gives $2(2U^\circ-G^\circ)\ge64-f_4(P^\circ)=46$,
+so $2U^\circ-G^\circ\ge23$.
+
+\emph{The budget.} Lemma~\ref{eq:budgets}, under $E\le120$: the clause $T\le126-3N$ gives $T\le126-108=18$,
+and the clause $(2U-G)+(2U^\circ-G^\circ)\le3T-10$ gives $(2U-G)+(2U^\circ-G^\circ)\le3\cdot18-10=44$. But the
+two sides give $(2U-G)+(2U^\circ-G^\circ)\ge23+23=46>44$: a contradiction.
+
+\emph{Library.} The hypotheses (H) at \texttt{polar P} (with \texttt{V := Module.Dual $\R$ V}):
+\texttt{PolytopeSet.polytopeSet\_polar} (with \texttt{CentralAt.core\_zero}), \texttt{PolytopeSet.fullDim\_polar},
+\texttt{centralAt\_polar}, \texttt{Subspace.dual\_finrank\_eq} (mathlib), \texttt{hanner\_polar\_iff} (with
+$0\in P$), \texttt{faceCount\_polar}. $f_0(P^\circ)=f_4$ and $f_4(P^\circ)=f_0$: \texttt{natCard\_rank\_polar}
+($(j,k)=(5,1)$, $(1,5)$). $U^\circ$ is \texttt{chargeSum (polar P)}, $G^\circ$ the \texttt{finsum} of
+\texttt{pairLift toricG2 toricG2\_neg} over \texttt{AntipodalPairs (polar P) 5}; these are literally the $U$, $G$ of
+\texttt{polar P}, so no translation is needed.
+
+\emph{Lean entry (done).} \texttt{KalaiD5/Short/AssemblyEighteen.lean},
+\texttt{KalaiD5.CentralAt.false\_of\_ncard\_eq\_eighteen\_of\_natCard\_facets\_eq\_eighteen} (hypotheses (H),
+\texttt{(extremePoints $\R$ P).ncard = 18}, \texttt{f[P,5] = 18}; conclusion \texttt{False}).
+\texttt{CentralAt.pair\_sum\_of\_ncard\_eq\_eighteen} at \texttt{P} and at \texttt{polar P} (hypotheses from
+\texttt{CentralAt.polar\_standing}, \texttt{CentralAt.not\_hanner\_polar}, \texttt{CentralAt.faceCount\_polar\_eq};
+\texttt{(extremePoints $\R$ (polar P)).ncard = f[P,5] = 18} and \texttt{f[polar P,5] = f[P,1] = 18} from
+\texttt{CentralAt.natCard\_rank\_polar\_eq} and \texttt{PolytopeSet.natCard\_rank\_eq\_one}), then
+\texttt{CentralAt.budgets} at \texttt{P}, then \texttt{omega}.
+\end{proof}
+
+\begin{lemma}[No $(18,20)$]
+\label{lem:eighteen-twenty}
+\leanok
+\bpsource{kalai\_d5\_reduced.tex:L347--L350}
+\lean{KalaiD5.CentralAt.false_of_ncard_eq_eighteen_of_natCard_facets_eq_twenty}
+There is no $P$ satisfying (H) with $f_0=18$ and $f_4=20$.
+\end{lemma}
+\begin{proof}
+\leanok
+\uses{lem:eighteen-pair-sum, eq:budgets, eq:global, lem:ridge-excess, lem:product-links, lem:local, lem:euler-five, lem:hanner-facts, def:notation, lib:pair-sums, lib:local-nonneg}
+Suppose $P$ satisfies (H) with $f_0=18$, $f_4=20$; then $N=38$, and by Lemma~\ref{eq:budgets} (clause
+$T\le126-3N$) $T\le126-114=12$.
+\begin{enumerate}
+\item \emph{$2U-G\ge22$ and $U\ge11$.} Lemma~\ref{lem:eighteen-pair-sum}(b): $2(2U-G)\ge64-20=44$, so
+  $2U-G\ge22$. Since $G\ge0$ (Lemma~\ref{lem:eighteen-pair-sum}(c)), $2U\ge22$ and $U\ge11$.
+\item \emph{$U^\circ\ge6$.} Lemma~\ref{lem:ridge-excess}(c), its last clause ``dually $U\le2U^\circ$'', gives
+  $2U^\circ\ge U\ge11$, so $U^\circ\ge6$ (integers).
+\item \emph{$U^\circ\le7$.} Lemma~\ref{eq:global}: $0\le3T-2(U+U^\circ)$ (the right-hand equality of its
+  display), so $2(U+U^\circ)\le3T\le36$ and $U+U^\circ\le18$; with $U\ge11$, $U^\circ\le7$.
+\item \emph{$G^\circ\le U^\circ$.} $P^\circ$ satisfies (H) (as in the proof of Lemma~\ref{lem:eighteen-eighteen}),
+  $f_0(P^\circ)=f_4=20$ (Lemma~\ref{lem:euler-five}(d)), and $U(P^\circ)=U^\circ\le7$. So
+  Lemma~\ref{lem:product-links}(b) applied to $P^\circ$ gives $G(P^\circ)\le U(P^\circ)$, i.e.\
+  $G^\circ\le U^\circ$. Hence $2U^\circ-G^\circ\ge U^\circ\ge6$.
+\item \emph{The budget.} Lemma~\ref{eq:budgets} (clause $(2U-G)+(2U^\circ-G^\circ)\le3T-10$): the left side is
+  $\ge22+6=28$, the right side is $\le3\cdot12-10=26$: a contradiction.
+\end{enumerate}
+
+\emph{Library.} As for Lemma~\ref{lem:eighteen-eighteen}; in addition, $U\le2U^\circ$ is also available
+directly as \texttt{CentralAt.finsum\_pairLift\_flagDefect} ($\sum_Pz(F)=2U^\circ-U$, node~\ref{lib:pair-sums}(2))
+with \texttt{PolytopeSet.flagDefect\_nonneg}, which is how Lemma~\ref{lem:ridge-excess}(c) proves it. The
+quantities $U^\circ$, $G^\circ$ are those of \texttt{polar P} (as in Lemma~\ref{lem:eighteen-eighteen}).
+
+\emph{Lean entry (done).} \texttt{KalaiD5/Short/AssemblyEighteen.lean},
+\texttt{KalaiD5.CentralAt.false\_of\_ncard\_eq\_eighteen\_of\_natCard\_facets\_eq\_twenty} (hypotheses (H),
+\texttt{(extremePoints $\R$ P).ncard = 18}, \texttt{f[P,5] = 20}; conclusion \texttt{False}). Steps 1--5 use
+\texttt{CentralAt.pair\_sum\_of\_ncard\_eq\_eighteen}, \texttt{CentralAt.natCard\_facets\_eq\_of\_ncard\_eq\_eighteen}
+(step 1), \texttt{CentralAt.finsum\_pairCharge\_le\_two\_mul\_polar} (step 2), \texttt{CentralAt.polygonDefect\_eq}
+with \texttt{PolytopeSet.finsum\_polygonDefect\_nonneg} (step 3), \texttt{CentralAt.budgets} (clauses
+$T\le126-3N$ and $(2U-G)+(2U^\circ-G^\circ)\le3T-10$), and
+\texttt{CentralAt.finsum\_pairLift\_toricG2\_le\_finsum\_pairCharge\_of\_ncard\_eq\_twenty} at \texttt{polar P}
+(step 4; the hypotheses at \texttt{polar P} come from \texttt{CentralAt.polar\_standing},
+\texttt{CentralAt.not\_hanner\_polar}, \texttt{CentralAt.faceCount\_polar\_eq}, and
+\texttt{(extremePoints $\R$ (polar P)).ncard = 20} from \texttt{CentralAt.natCard\_rank\_polar\_eq} and
+\texttt{PolytopeSet.natCard\_rank\_eq\_one}); then \texttt{omega}.
+\end{proof}
+
+\begin{remark}
+\label{rem:assembly-eighteen}
+\bpsource{kalai\_d5\_reduced.tex:L341--L350}
+L341--L350 is correct: no step fails, and no statement of a cited lemma had to be changed. Each inequality
+was checked against the current statements: Lemma~\ref{eq:budgets} provides $f_{04}\ge4N-8$, $U\le T\le126-3N$
+and $(2U-G)+(2U^\circ-G^\circ)\le3T-10$ (the last two under $E\le120$, part of (H)); Lemma~\ref{eq:global}
+provides $0\le3T-2(U+U^\circ)$; Lemma~\ref{lem:ridge-excess}(c) provides $U\le2U^\circ$;
+Lemma~\ref{lem:small-vertices}(c), Lemma~\ref{lem:cover}(a),(c) and Lemma~\ref{lem:product-links}(b) are used with
+exactly their stated hypotheses. The unstated steps, supplied above, are:
+(1) ``At eighteen'' every facet has at most nine vertices, from $F\cap-F=\emptyset$
+(Lemma~\ref{lem:eighteen-facets}(a)); this is what makes Lemma~\ref{lem:four-small}(f),(h) applicable.
+(2) ``The full-product exclusion'' needs that a nine-vertex facet is full; this is the counting of
+Lemma~\ref{lem:eighteen-facets}(b) ($f_0(F)=f_0/2$).
+(3) ``Since $1\le u-g\le u$'': the lower bound is Lemma~\ref{lem:four-small}(h) (nonsimple, $f_0(F)\le9$), the
+upper bound is $g\ge0$ (Lemma~\ref{lem:local}(c)).
+(4) ``Eight would force $u=1$ and $D(F^\circ)=3f_3(F)-19\notin\{0,1\}$'': the value is Lemma~\ref{lem:local}(a)
+at $(f_0,u,g)=(8,1,0)$; ``$\notin\{0,1\}$'' is the residue $2\bmod3$; the contradiction needs
+$0\le D(F^\circ)\le1$, from Definition~\ref{def:notation}(D) and Lemma~\ref{lem:local}(h).
+(5) ``At nine the facet is full with $f_0(F)+u-g=10$'' uses $u-g=1$ and $u\le2$ (step 2 of the proof of
+Lemma~\ref{lem:eighteen-facet-claim}), the hypotheses of Lemma~\ref{lem:cover}(c).
+(6) ``Summing'' is over antipodal facet pairs (Definition~\ref{def:notation}(S)) and needs
+$\sum_P(f_0(F)-5)=\frac12(f_{04}-5f_4)$, i.e.\ $f_{04}=\sum_Ff_0(F)$ and the factor of two, which uses
+$f_0(-F)=f_0(F)$ (Lemma~\ref{lem:eighteen-pair-sum}(a)); ``$\ge(64-f_4)/2$'' is $f_{04}\ge4N-8$ with
+$N=18+f_4$.
+(7) ``$(64-f_4)/4\le U$'' uses $G\ge0$; ``forces $f_4\le20$'' is $11f_4\le224$ in integers; $f_4\in\{18,20\}$ also
+needs $f_4\ge18$ (Lemma~\ref{lem:min-eighteen-twenty}) and the parity of $f_4$ (Lemma~\ref{lem:euler-five}(c)).
+(8) ``The two sides'' are $P$ and $P^\circ$. At $(18,18)$ the bound $2U^\circ-G^\circ\ge23$ is the whole argument
+(claim and pair sum) for $P^\circ$, which satisfies (H) with $f_0(P^\circ)=18$; ``$44\ge3T-10$'' is
+$T\le126-3N=18$.
+(9) At $(18,20)$: $U\ge11$ uses $G\ge0$; ``$U\le2U^\circ$'' is the dual clause of Lemma~\ref{lem:ridge-excess}(c);
+``$U+U^\circ\le18$'' is Lemma~\ref{eq:global} with $T\le126-3\cdot38=12$; $6\le U^\circ$ uses integrality;
+``by Lemma product-links'' is clause (b) applied to $P^\circ$ ($f_0(P^\circ)=f_4=20$, $U(P^\circ)=U^\circ\le7$),
+giving $2U^\circ-G^\circ\ge U^\circ\ge6$; ``$26\ge3T-10$'' is $T\le12$.
+(10) ``Orient $f_0\le f_4$'' (L341) is not needed for the eighteen-vertex case: $f_4\ge18$ comes from
+Lemma~\ref{lem:min-eighteen-twenty}, and none of Lemmas~\ref{lem:eighteen-facets}--\ref{lem:eighteen-twenty}
+assumes it. In particular the argument for $P^\circ$ at $(18,18)$ needs only that $P^\circ$ satisfies (H) with
+$f_0(P^\circ)=18$.
+\end{remark}

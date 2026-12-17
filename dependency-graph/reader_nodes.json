@@ -1,0 +1,490 @@
+{
+ "order": [
+  "def:faces",
+  "thm:main",
+  "def:hanner",
+  "lem:hanner-count",
+  "lem:hanner-facts",
+  "def:notation",
+  "lem:euler-five",
+  "lem:local",
+  "lem:four-small",
+  "lem:ridge-count",
+  "lem:ridge-excess",
+  "lem:antipodal-stress",
+  "lem:balance",
+  "lem:global",
+  "lem:budgets",
+  "lem:hyperplane",
+  "lem:projection-count",
+  "lem:hyp-bound",
+  "lem:hyp-equality",
+  "lem:hyp-projection",
+  "lem:ridge-misses",
+  "lem:small-vertices",
+  "lem:small-fourteen",
+  "lem:small-sixteen",
+  "lem:small-eighteen",
+  "lem:prism",
+  "lem:min-eighteen-twenty",
+  "def:full-cover",
+  "lem:covering",
+  "lem:covering-pairs",
+  "lem:cover",
+  "lem:twenty-g-u",
+  "lem:twenty-nonsimple",
+  "lem:product-links",
+  "lem:assembly-eighteen",
+  "lem:twenty-sixty",
+  "lem:twenty-U-zero",
+  "lem:twenty-prisms",
+  "lem:twenty-final"
+ ],
+ "nodes": {
+  "def:faces": {
+   "kind": "definition",
+   "chapter": "theorem",
+   "decls": [
+    "KalaiD5.Face",
+    "KalaiD5.faceCount"
+   ]
+  },
+  "thm:main": {
+   "kind": "theorem",
+   "chapter": "theorem",
+   "decls": [
+    "KalaiD5.kalai_d5_bound",
+    "KalaiD5.kalai_d5_equality"
+   ]
+  },
+  "def:hanner": {
+   "kind": "definition",
+   "chapter": "theorem",
+   "decls": [
+    "KalaiD5.HannerIn",
+    "KalaiD5.Hanner"
+   ]
+  },
+  "lem:hanner-count": {
+   "kind": "lemma",
+   "chapter": "theorem",
+   "decls": [
+    "KalaiD5.Hanner.faceCount_eq",
+    "KalaiD5.HannerIn.span_eq",
+    "KalaiD5.faceCount_eq_243_of_hanner"
+   ]
+  },
+  "lem:hanner-facts": {
+   "kind": "lemma",
+   "chapter": "theorem",
+   "decls": [
+    "KalaiD5.HannerIn.vectorSpan_eq",
+    "KalaiD5.HannerIn.mem_or_neg_mem_of_rank_eq",
+    "KalaiD5.HannerIn.xor_mem_neg_mem_of_rank_eq",
+    "KalaiD5.hannerIn_span_sub_of_rank_le_two",
+    "KalaiD5.HannerIn.inter_eq_empty_or_inter_eq_empty_of_centralAt",
+    "KalaiD5.HannerIn.hannerIn_span_sub_of_isFaceOf",
+    "KalaiD5.HannerIn.hannerIn_span_sub_of_centralAt"
+   ]
+  },
+  "def:notation": {
+   "kind": "definition",
+   "chapter": "incidence",
+   "decls": [
+    "KalaiD5.charge",
+    "KalaiD5.toricG2",
+    "KalaiD5.twoFaceExcess",
+    "KalaiD5.AntipodalPairs",
+    "KalaiD5.chargeSum",
+    "KalaiD5.polar",
+    "KalaiD5.IsIntrinsicPolar"
+   ]
+  },
+  "lem:euler-five": {
+   "kind": "lemma",
+   "chapter": "incidence",
+   "decls": [
+    "KalaiD5.PolytopeSet.natCard_rank_three_eq",
+    "KalaiD5.PolytopeSet.faceCount_eq_two_mul_add_three",
+    "KalaiD5.PolytopeSet.faceCount_le_243_iff",
+    "KalaiD5.CentralAt.even_natCard_rank_two_add_rank_four"
+   ]
+  },
+  "lem:local": {
+   "kind": "lemma",
+   "chapter": "incidence",
+   "decls": [
+    "KalaiD5.PolytopeSet.natCard_flag_one_three_eq_of_finrank_eq_four",
+    "KalaiD5.PolytopeSet.natCard_flag_zero_two_eq_of_finrank_eq_four",
+    "KalaiD5.PolytopeSet.natCard_flag_pair_eq_finsum",
+    "KalaiD5.PolytopeSet.natCard_polygon_edges",
+    "KalaiD5.PolytopeSet.natCard_rank_eq_one",
+    "KalaiD5.PolytopeSet.twoFaceExcess_eq_of_finrank_eq_four",
+    "KalaiD5.PolytopeSet.toricG2_eq_of_finrank_eq_four",
+    "KalaiD5.PolytopeSet.toricG2_eq_flag_of_finrank_eq_four",
+    "KalaiD5.toricG2_eq_twoFaceExcess",
+    "KalaiD5.PolytopeSet.exists_isIntrinsicPolar",
+    "KalaiD5.IsIntrinsicPolar.charge_eq",
+    "KalaiD5.IsIntrinsicPolar.toricG2_eq",
+    "KalaiD5.IsIntrinsicPolar.twoFaceExcess_eq_flagDefect",
+    "KalaiD5.PolytopeSet.finrank_stressSpace_twoSkeleton",
+    "KalaiD5.PolytopeSet.toricG2_nonneg",
+    "KalaiD5.PolytopeSet.charge_nonneg_of_finrank_eq_four",
+    "KalaiD5.PolytopeSet.two_mul_natCard_eq_iff",
+    "KalaiD5.PolytopeSet.finsum_ridgeMoment_ridges",
+    "KalaiD5.PolytopeSet.ridgeMoment_eq_of_finrank_eq_three",
+    "KalaiD5.PolytopeSet.ridgeMoment_nonneg_of_finrank_eq_three",
+    "KalaiD5.PolytopeSet.flagDefect_le_three_mul_charge",
+    "KalaiD5.PolytopeSet.four_mul_twoFaceExcess_add_le",
+    "KalaiD5.PolytopeSet.four_mul_toricG2_le_of_finrank_eq_four",
+    "KalaiD5.PolytopeSet.charge_le_flagDefect_of_disjoint",
+    "KalaiD5.PolytopeSet.flagDefect_le_one_of_charge_eq_one",
+    "KalaiD5.PolytopeSet.flagDefect_le_three_or_of_charge_eq_two"
+   ]
+  },
+  "lem:four-small": {
+   "kind": "lemma",
+   "chapter": "incidence",
+   "decls": [
+    "KalaiD5.PolytopeSet.three_mul_facetSurplus_eq_of_charge_eq_zero",
+    "KalaiD5.PolytopeSet.facetSurplus_le_one_of_charge_eq_zero",
+    "KalaiD5.PolytopeSet.facetSurplus_le_one_of_charge_lt_toricG2",
+    "KalaiD5.PolytopeSet.facetSurplus_le_one_of_toricG2_eq_charge",
+    "KalaiD5.PolytopeSet.combEquiv_cases_of_facetSurplus_le_one",
+    "KalaiD5.PolytopeSet.charge_eq_zero_iff_combEquiv",
+    "KalaiD5.PolytopeSet.combEquiv_triangleProduct_of_charge_lt_toricG2",
+    "KalaiD5.PolytopeSet.toricG2_le_charge_sub_one_of_nine",
+    "KalaiD5.PolytopeSet.toricG2_le_charge_of_ten",
+    "KalaiD5.IsPyramid.combEquiv_simplexModel_of_charge_eq_zero"
+   ]
+  },
+  "lem:ridge-count": {
+   "kind": "lemma",
+   "chapter": "incidence",
+   "decls": [
+    "KalaiD5.CentralAt.four_mul_finsum_pairCharge_polar_eq",
+    "KalaiD5.CentralAt.four_mul_finsum_pairCharge_eq"
+   ]
+  },
+  "lem:ridge-excess": {
+   "kind": "lemma",
+   "chapter": "incidence",
+   "decls": [
+    "KalaiD5.PolytopeSet.charge_pos_of_ridgeMoment_pos",
+    "KalaiD5.ridgeMoment_neg_eq",
+    "KalaiD5.CentralAt.finsum_ridgeMoment_ridges_eq",
+    "KalaiD5.CentralAt.finsum_pairLift_ridgeMoment_eq",
+    "KalaiD5.CentralAt.finsum_pairCharge_polar_le_two_mul",
+    "KalaiD5.CentralAt.finsum_pairCharge_polar_lt_two_mul_iff",
+    "KalaiD5.CentralAt.finsum_pairCharge_le_two_mul_polar",
+    "KalaiD5.CentralAt.exists_facets_charge_pos_of_ridgeMoment_pos"
+   ]
+  },
+  "lem:antipodal-stress": {
+   "kind": "lemma",
+   "chapter": "incidence",
+   "decls": [
+    "KalaiD5.exists_ne_eq_one_of_two_le_finsum",
+    "KalaiD5.CentralAt.toricG2_le_finrank_negStressSpace",
+    "KalaiD5.CentralAt.min_two_le_finrank_negStressSpace",
+    "KalaiD5.CentralAt.min_two_le_finrank_negStressSpace_polar"
+   ]
+  },
+  "lem:balance": {
+   "kind": "lemma",
+   "chapter": "incidence",
+   "decls": [
+    "KalaiD5.CentralAt.two_mul_finrank_negStressSpace_eq",
+    "KalaiD5.PolytopeSet.natCard_flag_zero_three_eq",
+    "KalaiD5.CentralAt.two_mul_finsum_pairLift_toricG2_eq_flags",
+    "KalaiD5.CentralAt.four_mul_finrank_negStressSpace_sub_eq",
+    "KalaiD5.CentralAt.four_mul_finrank_negStressSpace_polar_sub_eq"
+   ]
+  },
+  "lem:global": {
+   "kind": "lemma",
+   "chapter": "incidence",
+   "decls": [
+    "KalaiD5.CentralAt.finsum_pairLift_twoFaceExcess_eq",
+    "KalaiD5.CentralAt.two_mul_finsum_pairLift_twoFaceExcess",
+    "KalaiD5.PolytopeSet.finsum_polygonDefect_nonneg",
+    "KalaiD5.CentralAt.two_mul_polygonDefect_eq",
+    "KalaiD5.CentralAt.polygonDefect_eq"
+   ]
+  },
+  "lem:budgets": {
+   "kind": "lemma",
+   "chapter": "incidence",
+   "decls": [
+    "KalaiD5.CentralAt.five_le_finsum_pairLift_toricG2_of_lt",
+    "KalaiD5.CentralAt.five_le_finsum_pairLift_toricG2_polar_of_lt",
+    "KalaiD5.CentralAt.four_mul_sub_eight_le_flag_vertex_facet_of_stress",
+    "KalaiD5.CentralAt.finsum_pairCharge_le_budget",
+    "KalaiD5.CentralAt.finsum_pairCharge_polar_le_budget",
+    "KalaiD5.CentralAt.charge_sub_toricG2_add_polar_le",
+    "KalaiD5.CentralAt.budgets"
+   ]
+  },
+  "lem:hyperplane": {
+   "kind": "lemma",
+   "chapter": "hyperplane",
+   "decls": [
+    "KalaiD5.CentralAt.six_le_ncard_extremePoints_diff_of_not_hanner",
+    "KalaiD5.CentralAt.four_le_ncard_singletonVertices_of_not_hanner"
+   ]
+  },
+  "lem:projection-count": {
+   "kind": "lemma",
+   "chapter": "hyperplane",
+   "decls": [
+    "KalaiD5.IsFaceOf.inter_preimage_fst",
+    "KalaiD5.PolytopeSet.existsUnique_carrier",
+    "KalaiD5.PolytopeSet.carried_iff_exists_mem_relint",
+    "KalaiD5.PolytopeSet.faceCount_eq_finsum_carried",
+    "KalaiD5.PolytopeSet.exists_ne_mem_fibre_iff_mem_vectorSpan",
+    "KalaiD5.PolytopeSet.exists_ne_mem_fibre_iff_forall_relint",
+    "KalaiD5.PolytopeSet.exists_affineMap_graph_of_flat",
+    "KalaiD5.PolytopeSet.natCard_carried_eq_one_of_flat",
+    "KalaiD5.PolytopeSet.xor_upper_lower_of_carried",
+    "KalaiD5.PolytopeSet.not_upper_not_lower_inter_preimage_fst",
+    "KalaiD5.PolytopeSet.exists_upper_carried_of_thick",
+    "KalaiD5.PolytopeSet.exists_lower_carried_of_thick",
+    "KalaiD5.PolytopeSet.natCard_carried_eq_one_add_add_of_thick",
+    "KalaiD5.PolytopeSet.faceCount_eq_add_finsum_thick",
+    "KalaiD5.PolytopeSet.faceCount_add_two_mul_natCard_thick_le"
+   ]
+  },
+  "lem:hyp-bound": {
+   "kind": "lemma",
+   "chapter": "hyperplane",
+   "decls": [
+    "KalaiD5.CentralAt.polarFibre_count_chain",
+    "KalaiD5.CentralAt.two_hundred_forty_three_le_faceCount_of_polarFibre",
+    "KalaiD5.CentralAt.polarFibre_hannerIn_of_faceCount_eq",
+    "KalaiD5.CentralAt.two_hundred_forty_three_le_faceCount_of_span_eq"
+   ]
+  },
+  "lem:hyp-equality": {
+   "kind": "lemma",
+   "chapter": "hyperplane",
+   "decls": [
+    "KalaiD5.CentralAt.hanner_of_span_eq_of_faceCount_eq"
+   ]
+  },
+  "lem:hyp-projection": {
+   "kind": "lemma",
+   "chapter": "hyperplane",
+   "decls": [
+    "KalaiD5.CentralAt.two_hundred_forty_five_le_faceCount_of_projection"
+   ]
+  },
+  "lem:ridge-misses": {
+   "kind": "lemma",
+   "chapter": "smallcounts",
+   "decls": [
+    "KalaiD5.CentralAt.isCoatom_span_and_six_le_of_rank_eq_four",
+    "KalaiD5.CentralAt.two_mul_ncard_extremePoints_add_six_le_of_rank_eq_four",
+    "KalaiD5.CentralAt.fourteen_le_ncard_extremePoints_of_not_hanner"
+   ]
+  },
+  "lem:small-vertices": {
+   "kind": "lemma",
+   "chapter": "smallcounts",
+   "decls": [
+    "KalaiD5.CentralAt.eighteen_le_ncard_extremePoints",
+    "KalaiD5.CentralAt.sixteen_le_twoFaceExcess_of_ncard_eq_eighteen",
+    "KalaiD5.CentralAt.not_combEquiv_typeA_of_ncard_eq_eighteen"
+   ]
+  },
+  "lem:small-fourteen": {
+   "kind": "lemma",
+   "chapter": "smallcounts",
+   "decls": [
+    "KalaiD5.PolytopeSet.exists_ridge_gt_of_rank_eq_three",
+    "KalaiD5.CentralAt.faces_of_ncard_eq_fourteen",
+    "KalaiD5.CentralAt.counts_of_ncard_eq_fourteen",
+    "KalaiD5.CentralAt.ncard_extremePoints_ne_fourteen"
+   ]
+  },
+  "lem:small-sixteen": {
+   "kind": "lemma",
+   "chapter": "smallcounts",
+   "decls": [
+    "KalaiD5.CentralAt.face_bounds_of_ncard_eq_sixteen",
+    "KalaiD5.CentralAt.ncard_inter_le_one_of_ncard_eq_sixteen",
+    "KalaiD5.CentralAt.twoFaceExcess_facet_le_two_of_ncard_eq_sixteen",
+    "KalaiD5.CentralAt.ncard_extremePoints_le_natCard_facets_of_ncard_eq_sixteen",
+    "KalaiD5.CentralAt.three_mul_twoFaceExcess_le_of_ncard_eq_sixteen",
+    "KalaiD5.CentralAt.natCard_facets_le_sixteen_of_ncard_eq_sixteen",
+    "KalaiD5.CentralAt.natCard_facets_eq_sixteen_of_ncard_eq_sixteen",
+    "KalaiD5.CentralAt.ncard_extremePoints_ne_sixteen"
+   ]
+  },
+  "lem:small-eighteen": {
+   "kind": "lemma",
+   "chapter": "smallcounts",
+   "decls": [
+    "KalaiD5.CentralAt.three_mul_twoFaceExcess_eq",
+    "KalaiD5.CentralAt.eighteen_le_natCard_facets",
+    "KalaiD5.CentralAt.sixteen_le_twoFaceExcess_of_ncard_eq_eighteen"
+   ]
+  },
+  "lem:prism": {
+   "kind": "lemma",
+   "chapter": "smallcounts",
+   "decls": [
+    "KalaiD5.CentralAt.extremePoints_eq_of_typeA_facet",
+    "KalaiD5.CentralAt.exists_ridgeForm_of_typeA_facet",
+    "KalaiD5.CentralAt.ker_pi_ridgeForms_of_typeA_facet",
+    "KalaiD5.CentralAt.finrank_span_signedPrism_of_typeA_facet",
+    "KalaiD5.CentralAt.finrank_span_eq_three_of_typeA_facet",
+    "KalaiD5.CentralAt.twoFace_spec_of_typeA_facet",
+    "KalaiD5.CentralAt.twoFaceExcess_eq_squareCount_of_typeA_facet",
+    "KalaiD5.CentralAt.not_ker_pi_le_ker_of_typeA_facet",
+    "KalaiD5.CentralAt.sub_notMem_ker_pi_of_typeA_facet",
+    "KalaiD5.CentralAt.natCard_squares_subset_of_typeA_facet",
+    "KalaiD5.CentralAt.extremePoints_twoFace_of_not_subset_of_typeA_facet",
+    "KalaiD5.exists_mem_ker_core_of_cross_quadrilateral",
+    "KalaiD5.CentralAt.exists_mem_ker_pi_core_of_typeA_facet",
+    "KalaiD5.CentralAt.natCard_squares_outside_le_two_of_typeA_facet",
+    "KalaiD5.CentralAt.twoFaceExcess_le_fourteen_of_typeA_facet"
+   ]
+  },
+  "lem:min-eighteen-twenty": {
+   "kind": "lemma",
+   "chapter": "smallcounts",
+   "decls": [
+    "KalaiD5.CentralAt.eighteen_le_ncard_extremePoints",
+    "KalaiD5.CentralAt.eighteen_le_natCard_facets",
+    "KalaiD5.CentralAt.natCard_vertices_add_facets_le_forty_two",
+    "KalaiD5.CentralAt.min_ncard_extremePoints_natCard_facets_eq"
+   ]
+  },
+  "def:full-cover": {
+   "kind": "definition",
+   "chapter": "smallcounts",
+   "decls": [
+    "KalaiD5.IsFullFacet"
+   ]
+  },
+  "lem:covering": {
+   "kind": "lemma",
+   "chapter": "smallcounts",
+   "decls": [
+    "KalaiD5.CentralAt.inter_ker_eq_smul_sub_of_isFullFacet",
+    "KalaiD5.CentralAt.sub_self_spec_of_isFullFacet",
+    "KalaiD5.CentralAt.subset_or_subset_neg_of_isFullFacet",
+    "KalaiD5.CentralAt.exists_faceEquiv_sub_self_of_isFullFacet",
+    "KalaiD5.CentralAt.natCard_rank_of_isFullFacet",
+    "KalaiD5.CentralAt.natCard_facets_of_isFullFacet",
+    "KalaiD5.CentralAt.ncard_extremePoints_eq_two_mul_of_isFullFacet",
+    "KalaiD5.CentralAt.edges_add_ridges_eq_of_isFullFacet",
+    "KalaiD5.CentralAt.covering_inequality_of_isFullFacet",
+    "KalaiD5.CentralAt.covering_inequality_le_of_isFullFacet"
+   ]
+  },
+  "lem:covering-pairs": {
+   "kind": "lemma",
+   "chapter": "smallcounts",
+   "decls": [
+    "KalaiD5.PolytopeSet.isStrictlyAntipodal_of_forall_facet_mem_or_mem",
+    "KalaiD5.PolytopeSet.natCard_coveringPairs_le_ncard_extremePoints_sub_self",
+    "KalaiD5.PolytopeSet.ncard_extremePoints_sub_self",
+    "KalaiD5.IsIntrinsicPolar.coverFacetPairs_eq_natCard_coveringPairs"
+   ]
+  },
+  "lem:cover": {
+   "kind": "lemma",
+   "chapter": "smallcounts",
+   "decls": [
+    "KalaiD5.CentralAt.not_combEquiv_two_two_of_faceCount_le",
+    "KalaiD5.CentralAt.eight_le_natCard_facets_of_flagDefect_eq_one",
+    "KalaiD5.CentralAt.ncard_add_charge_sub_toricG2_ne_ten"
+   ]
+  },
+  "lem:twenty-g-u": {
+   "kind": "lemma",
+   "chapter": "smallcounts",
+   "decls": [
+    "KalaiD5.CentralAt.toricG2_lt_charge_or_of_ncard_le_twenty"
+   ]
+  },
+  "lem:twenty-nonsimple": {
+   "kind": "lemma",
+   "chapter": "smallcounts",
+   "decls": [
+    "KalaiD5.CentralAt.toricG2_lt_charge_or_of_ncard_le_twenty",
+    "KalaiD5.CentralAt.exists_nonsimple_ridges_inter_nonempty_of_charge_eq_one",
+    "KalaiD5.CentralAt.exists_three_pairs_charge_pos_of_charge_eq_one",
+    "KalaiD5.CentralAt.charge_spec_of_finsum_pairCharge_le_two",
+    "KalaiD5.CentralAt.ridges_simple_of_finsum_pairCharge_le_two"
+   ]
+  },
+  "lem:product-links": {
+   "kind": "lemma",
+   "chapter": "smallcounts",
+   "decls": [
+    "KalaiD5.CentralAt.exists_six_nonsimple_pairs_of_typeD",
+    "KalaiD5.CentralAt.toricG2_sub_charge_spec_of_ncard_le_twenty",
+    "KalaiD5.CentralAt.finsum_pairLift_toricG2_le_finsum_pairCharge_of_ncard_eq_twenty",
+    "KalaiD5.CentralAt.finsum_pairLift_toricG2_sub_finsum_pairCharge_le_of_typeD"
+   ]
+  },
+  "lem:assembly-eighteen": {
+   "kind": "lemma",
+   "chapter": "assembly",
+   "decls": [
+    "KalaiD5.CentralAt.ncard_extremePoints_ne_eighteen"
+   ]
+  },
+  "lem:twenty-sixty": {
+   "kind": "lemma",
+   "chapter": "assembly",
+   "decls": [
+    "KalaiD5.CentralAt.facet_polar_spec",
+    "KalaiD5.CentralAt.existsUnique_vertex_of_facet_polar",
+    "KalaiD5.CentralAt.facet_polar_vertex_spec",
+    "KalaiD5.CentralAt.neg_notMem_of_mem",
+    "KalaiD5.PolytopeSet.ncard_extremePoints_add_charge_le_of_natCard_facets_le_six",
+    "KalaiD5.CentralAt.facet_polar_bound_of_le_twenty_two",
+    "KalaiD5.CentralAt.finsum_facets_polar_ncard_eq",
+    "KalaiD5.CentralAt.twenty_edges",
+    "KalaiD5.CentralAt.twenty_f4_bounds",
+    "KalaiD5.CentralAt.twenty_f4_polar_bounds",
+    "KalaiD5.CentralAt.twenty_f4"
+   ]
+  },
+  "lem:twenty-U-zero": {
+   "kind": "lemma",
+   "chapter": "assembly",
+   "decls": [
+    "KalaiD5.CentralAt.finsum_pairLift_toricG2_nonneg_of_five",
+    "KalaiD5.CentralAt.finrank_negStressSpace_eq_of_ncard_eq_twenty",
+    "KalaiD5.CentralAt.finrank_negStressSpace_polar_eq_of_ncard_eq_twenty",
+    "KalaiD5.CentralAt.finsum_pairLift_toricG2_sub_polar_eq_of_ncard_eq_twenty",
+    "KalaiD5.CentralAt.finsum_pairCharge_polar_eq_of_ncard_eq_twenty",
+    "KalaiD5.CentralAt.finsum_pairCharge_le_four_of_ncard_eq_twenty",
+    "KalaiD5.CentralAt.not_combEquiv_typeD_of_ncard_eq_twenty",
+    "KalaiD5.CentralAt.simple_facet_spec_of_ncard_eq_twenty",
+    "KalaiD5.CentralAt.toricG2_sub_charge_le_of_finrank_negStressSpace_le_two",
+    "KalaiD5.CentralAt.finsum_pairCharge_eq_zero_of_ncard_eq_twenty"
+   ]
+  },
+  "lem:twenty-prisms": {
+   "kind": "lemma",
+   "chapter": "assembly",
+   "decls": [
+    "KalaiD5.CentralAt.combEquiv_typeA_of_ncard_eq_twenty"
+   ]
+  },
+  "lem:twenty-final": {
+   "kind": "lemma",
+   "chapter": "assembly",
+   "decls": [
+    "KalaiD5.PolytopeSet.ncard_extremePoints_of_rank_eq_three_of_typeA",
+    "KalaiD5.PolytopeSet.even_natCard_facets_ge_of_typeA",
+    "KalaiD5.PolytopeSet.natCard_rank_three_le_four_mul_of_typeA"
+   ]
+  }
+ }
+}

@@ -1,0 +1,384 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\makeatletter
+\renewcommand*{\@xipt}{11}
+\makeatother
+\DeclareMathSizes{11}{11}{8}{6}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[hidelinks,bookmarksdepth=3]{hyperref}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem*{notation}{Notation}
+\newtheorem*{definition}{Definition}
+\newcommand{\sfac}{\mathrm{s}}
+\hypersetup{pdftitle={Kalai's conjecture in dimension five}}
+\title{Kalai's \(3^d\) conjecture in dimension five\\
+\large The face bound and its equality case}
+\author{}
+\date{6 November 2026}
+\begin{document}
+\maketitle
+
+\section{Incidence bounds}
+Let $f_{i_1\dots i_k}(P)$ count face chains of the indicated dimensions and $\sfac(P)$ count
+all nonempty faces, including $P$.
+\begin{theorem}\label{thm:main}
+Every centrally symmetric five-polytope has at least $243$ nonempty faces, with equality
+precisely for affine images of Hanner polytopes.
+\end{theorem}
+Hanner polytopes are built from segments by products and free sums in complementary subspaces.
+Both operations multiply $\sfac$ (use polarity for free sums), giving $3^d$ in dimension $d$.
+Each facet meets every antipodal vertex pair by induction. Its normalized form thus takes
+values $\pm1$ fixed by incidences, and a basis of forms recovers any centred symmetric
+realization from these signs. Centrally symmetric faces are Hanner by induction as well.
+Product faces split. In a join of dimension at least two every cross pair is an edge, so
+symmetry would put the centre in both disjoint factors.
+
+\begin{notation}
+Throughout $P=-P$ has dimension five, and its flag counts omit the argument $P$. Put
+$N=f_0+f_4$, $E=f_1+f_3$ and $T=E-3N+6$. Euler gives $f_2=E-N+2$ and
+$\sfac(P)=2E+3\equiv3\pmod4$, since antipodality makes $E$ even.
+
+For a four-polytope $F$ put
+\[
+ u(F)=f_1(F)-2f_0(F),\qquad g(F)=f_{03}(F)-3f_0(F)-3f_3(F)+10 .
+\]
+Here $f_{03}(F)$ counts vertex--facet incidences in $F$, and $f_{04}$ counts them in $P$.
+Write $U=\sum_Pu$ and $G=\sum_Pg$, summing over one facet per antipodal pair. A superscript
+$\circ$ denotes the corresponding quantity for the polar, taken in the affine hull about an
+interior point. Finally $D(Q)$ counts the diagonals added in triangulating the two-faces of
+any $Q$. Each $k$-gon needs $k-3$, so $D(Q)=f_{02}(Q)-3f_2(Q)$.
+\end{notation}
+
+In the following local estimates, unqualified flag counts refer to $F$.
+\begin{lemma}\label{lem:local}
+We have $g=g^\circ\ge0$ and $u\ge0$, with $u=0$ exactly for simple $F$. Moreover,
+\begin{equation}\label{eq:local-stress}
+  D(F^\circ)=f_{03}-4f_0-u\le3u,\qquad 2g-u\le\tfrac12(f_0-5)(f_0-8).
+\end{equation}
+For pairwise disjoint nonsimple facets, $D(F^\circ)\ge u$. At $u=1,2$ respectively,
+$D(F^\circ)\le1$ and $D(F^\circ)\notin\{4,5\}$.
+\end{lemma}
+\begin{proof}
+Polarity gives $g=g^\circ$, and $2u=\sum_x(\deg_F(x)-4)$ gives the simplicity criterion. Euler
+in the vertex figures gives $f_{03}=f_{02}-2f_1+2f_0$. Euler in $F$ now gives
+$D(F)=2f_0-10+g-u$. Polarizing with $u^\circ-u=f_0-f_3$ gives $D(F^\circ)=3f_3-10-(f_0+u-g)$.
+A stress weights edges so their weighted vectors balance at each vertex. By
+rigidity~\cite[Theorem~2.3]{SWZ} the triangulated graph has stress dimension
+$f_1+D(F)-(4f_0-10)=g\ge0$. Each $k$-gon contains $k(k-3)/2\ge2(k-3)$ nonedges, unique to that
+polygon. Counting vertex pairs gives $f_1+2D(F)\le\binom{f_0}2$, the quadratic bound.
+
+Since each edge figure and two-face is a polygon, $f_{13}=f_{12}=f_{02}$. Thus
+$3u-D(F^\circ)=2f_{13}-3f_{03}$ sums the degree excess $2f_1(R)-3f_0(R)$ over facets $R$, with
+positive terms exactly at nonsimple facets. If these facets are disjoint, each vertex
+contributes at most $\deg_F(x)-4$, since $\deg_R(x)<\deg_F(x)$. The sum is then at most $2u$.
+
+An edge contributes its degree in either endpoint figure minus three, at most the smaller
+endpoint excess. At $u=1$ the excesses total two, allowing at most one diagonal. At $u=2$
+their pairwise minima total at most three unless four vertices have excess one. Their
+five-vertex figures have one or three degree-four vertices by parity and planarity. Thus the
+contributing edges form a graph of degrees one or three. Two universal vertices force all
+four, so the graph has two, three or six edges, each contributing one.
+\end{proof}
+
+\noindent\textbf{Four-polytopes on at most ten vertices.} For simple $F$ we have
+$3f_3=f_0+10-g\le20$. We also show $f_3\le6$ when $g>u$, or when $g=u>0$ and $f_0\le9$. In
+these cases~\eqref{eq:local-stress} gives $9\le f_0\le10$ and $u\le f_0-7$, since $g-u\ge
+f_0-9$. Also $3f_3=f_0+10+u-g+D(F^\circ)\le19+3u$. Seven or more facets would force
+$D(F^\circ)\ge2$, hence $2\le u\le3$ and $7\le f_3\le u+6$. The polar quadratic bound now
+gives
+\[
+ 2(g-u)\le f_0-8-u+\binom{f_3-7}{2}\le f_0-10,
+\]
+since $\binom{u-1}{2}=u-2$ for $u=2,3$. This contradicts both alternatives.
+
+Six vertices of a nonpyramid $F^\circ$ have a unique affine dependence with full support. Its
+facets omit one vertex of each sign, so $F$ is a product of two simplices. The tetrahedral
+prism and triangle product have $(u,g)=(0,0),(0,1)$. A pyramid has $g=0$ and is simple only
+for a simplex. Thus the only simple types are the simplex and the two products. Only the
+triangle product has $g>u$, and every nonsimple four-polytope on at most nine vertices has
+$g<u$.
+
+\noindent\textbf{Antipodal stresses.} Counting edges in facets gives $2U=f_{14}-2f_{04}$.
+Dually $2U^\circ=f_{03}-2f_{04}$. Summing the two formulas for $D(F^\circ)$, using that every
+ridge belongs to two facets, gives
+\begin{equation}\label{eq:ridge-count}
+ f_{03}-2f_{04}=2U^\circ=U+\sum_P D(F^\circ)
+       =3f_3-\tfrac12f_{04}-5f_4+G.
+\end{equation}
+Summing the remainder over facet pairs counts each ridge pair twice. Hence $2U-U^\circ$ sums
+$2f_1(R)-3f_0(R)$ over ridge pairs and is positive exactly when some ridge is nonsimple.
+
+Triangulate opposite two-faces antipodally. Equal velocities at opposite vertices give
+opposite equations on paired edges. There are $(f_1+D(P))/2$ equations in $5f_0/2$ variables.
+Rigidity leaves only translations in the kernel, since a rotation gives opposite velocities.
+Write $a$ for the dimension of the row dependencies (antisymmetric stresses). Each facet
+stress extends by its negative on the opposite facet. The spaces for distinct pairs meet
+trivially. Inside either facet the common support lies in two disjoint proper faces, both
+stress-free (a triangulated three-face $R$ is rigid with $3f_0(R)-6$ edges). Hence $a\ge g(F)$
+and $a\ge\min(2,G)$.
+
+\noindent\textbf{Counting diagonals in facets.} Euler in the vertex figures gives
+$f_{02}=f_{03}-f_{04}+2f_1$. Using $D(P)=f_{02}-3f_2$ and $G=f_{03}-\tfrac32 f_{04}-3f_3+5f_4$
+in the stress count gives
+\begin{equation}\label{eq:balance}
+ 2a=f_1+D(P)-5f_0+10,\qquad 2a-G=\tfrac12 f_{04}-2N+4.
+\end{equation}
+A $k$-gon in $l$ facets contributes $(k-3)(l-3)\ge0$ to the difference below. Substitute
+$\sum_P D(F)=f_{04}-5f_4+G-U$, then use~\eqref{eq:balance} and the two ridge counts to obtain
+\begin{equation}\label{eq:global}
+ 0\le 2\sum_P D(F)-3D(P)=f_{04}-4N+18-G-G^\circ=3T-2(U+U^\circ).
+\end{equation}
+If $f_{04}<4N-8$, then~\eqref{eq:balance} gives $G>2a\ge2\min(2,G)$, hence $G\ge5$. Dually
+$G^\circ\ge5$, contradicting~\eqref{eq:global}. Using $U\le2U^\circ$ gives, for $E\le120$,
+\begin{equation}\label{eq:budgets}
+ f_{04}\ge4N-8,\quad U\le T\le126-3N,\quad
+ (2U-G)+(2U^\circ-G^\circ)\le3T-10 .
+\end{equation}
+
+\section{The hyperplane reduction}
+
+\begin{lemma}\label{lem:hyperplane}
+Suppose $P$ is non-Hanner with $\sfac(P)\le243$. Every linear hyperplane misses at least three
+vertex pairs, and every projection along a line has at least four image vertices with
+singleton fibres.
+\end{lemma}
+\begin{proof}
+Suppose a hyperplane misses at most two pairs. One outside pair gives a bipyramid, and two
+give a double bipyramid if the equatorial hull has dimension three. A bipyramid triples the
+base count, so the lower-dimensional theorem~\cite[Theorem~1.1 and Section~2.3]{SWZ} applies.
+Otherwise put the equatorial hull $Q$ at height zero. Shear and rescale to place a highest
+outside vertex at $(0,1)$. The polar fibre over $h\in Q^\circ$ is then given by $|z|\le1$ and
+$|L(h)+tz|\le1$ with $L$ linear and $0<t\le1$. Its image is $K=Q^\circ\cap\{|L|\le1+t\}$. The
+roofs bend at $L=\pm(1-t)$ and coincide only at $L=\pm(1+t)$. Put $S=K\cap\{|L|\le1-t\}$.
+Irredundancy of the second slab gives $\max_K L>1-t$.
+
+For any projection along a line, group faces by the smallest image face $A$ containing their
+projection. Its full lift counts once. If the width over $\operatorname{relint} A$ is
+positive, count also the upper and lower roof cells carried by $A$, since a proper supporting
+face there maximizes a form nonconstant on fibres. A zero-width lift is affine.
+
+Here $\sfac(P)-\sfac(K)$ counts one cell on each roof over each face off the outer levels,
+plus two per bend strictly crossing its relative interior (two pieces and their seam). For
+$t<1$ each face whose relative interior meets the closed inner slab contributes once to
+$\sfac(S)$ plus once per crossing. Hence $\sfac(P)\ge\sfac(K)+2\sfac(S)$, with two extra for
+each face off the outer levels whose relative interior misses the slab.
+
+For $t=1$ each face crossing the kernel contributes six roof cells, exactly its share of
+$6\sfac(S)$. Each face contained in the kernel is four short. Its quotient tangent cone has a
+ray on each side, giving two immediate cofaces with two cells each. Each such coface meets the
+kernel precisely in the original face, so $\sfac(P)\ge\sfac(K)+6\sfac(S)$.
+
+Since $S$ has dimension four or three respectively, both bounds give $\sfac(P)\ge243$, with
+$K,S$ Hanner at equality. Each original facet of $Q^\circ$ persists off the outer levels in
+$K$, since it lifts to a facet of $P^\circ$. Its trace on $S$ must be a facet, or its surplus
+of two is unpaired (assigned cofaces meet the kernel in codimension one). Thus vertices of $S$
+saturate all original facet forms up to sign and are vertices of $Q^\circ$. For $t<1$ a vertex
+on $L=1-t$ starts an ascending edge of $K$, giving two extra. Hence $t=1$. The same count puts
+every vertex of $K$ at height $0,\pm2$ and gives each zero vertex one upper neighbour.
+
+In the original facet coordinates $S$ is its span intersected with a cube. Since $K$ is
+Hanner, each coordinate is constant or takes both signs on the top $L=2$. A varying coordinate
+keeps its equatorial sign along the unique upper edge, since the facet of that sign meets the
+top. Upper-neighbour differences are therefore equatorial differences projected onto the
+varying coordinates. These differences span the equatorial subspace before projection and lie
+in it afterwards. Intersecting with the cube splits $S=A\times B$ along the image and kernel.
+Each top vertex has an equatorial neighbour (a crossing edge would create a new vertex of
+$S$), so the top is a translate of $A$. After a shear $K=A\times\operatorname{bipyr}(B)$ with
+apices at $\pm2$. The fibre in coordinate $z+L/2$ has radius $1-|L|/2$, giving
+$P^\circ=A\times\operatorname{bipyr}(B\times[-1,1])$. The nontrivial factors $A,B$ are Hanner
+as centrally symmetric faces of $S$.
+
+For a projection along a line onto $K$, the facet normals of either roof represent the polar
+vertex pairs outside the hyperplane annihilating the line. Thus each roof has at least three
+facets and an internal ridge over $K$. At most two singleton vertices would span no edge,
+leaving all other faces with positive interior width. The roof count gives
+$\sfac(P)\ge3\sfac(K)-4+6\ge245$.
+\end{proof}
+
+\section{Small vertex counts and exceptional facets}
+Assume henceforth that $P$ is non-Hanner and $E\le120$. Every ridge spans a linear hyperplane,
+so it misses at least three vertex pairs by Lemma~\ref{lem:hyperplane}. In particular
+$f_0\ge14$.
+
+\begin{lemma}\label{lem:small-vertices}
+We have $f_0\ge18$, with no tetrahedral-prism facet at eighteen.
+\end{lemma}
+\begin{proof}
+At fourteen all ridges are tetrahedra, so $f_{03}=4f_3$. The ridge
+count~\eqref{eq:ridge-count} gives $f_3=3f_{04}/2-5f_4+G\ge72+f_4$, while $D(P)=0$ gives
+$f_1\ge60$.
+
+At sixteen, each ridge has at most five vertices, so only quadrilaterals contribute diagonals.
+Two in one facet sharing an edge would span a hyperplane through six vertex pairs, and three
+otherwise need nine vertices. Thus $D(F)\le2$. The formulas for $D$ give $3(f_0(F)-f_3(F))\le
+D(F)\le2$, hence $f_3\ge f_{04}/2$. Also $3D(P)\le2f_4$ by counting in facets. We obtain
+$120\ge E\ge70-D(P)+f_{04}/2\ge98+4f_4/3$, forcing $f_4=16$ by polarity. Now $16\ge\sum_P
+D(F)=f_{04}-80+G-U$ and $f_{04}\ge120$ give $U\ge24$. Dually $U^\circ\ge24$, contrary to
+$2(U+U^\circ)\le3T\le90$.
+
+At eighteen, $f_4\ge18$ by polarity. Equation~\eqref{eq:global} gives $3D(P)\ge
+f_{04}+4N-18-10f_4-2U\ge14f_0+4f_4-2E-38\ge46$ by~\eqref{eq:budgets}. Thus $D(P)\ge16$.
+
+Suppose $F$ is a tetrahedral prism. Call its four edges between the tetrahedral bases its
+matches. The four lateral ridge forms extend to a linear map sending the matches to distinct
+positive coordinate rays. Its kernel line $W$ therefore lies in the span of every match. The
+unmatched vertex has all four coordinates nonzero, since each form already vanishes on six
+vertex pairs.
+
+Signed prism vertices from distinct pairs have rank equal to the number of matches met, plus
+one for the kernel direction if any match is doubled. Any triple is independent and misses a
+coordinate, so adjoining the unmatched vertex gives rank four. Thus every nontriangle, having
+rank three, is a quadrilateral on two matches.
+
+If $W$ were parallel to $F$, all matches would collapse along it, leaving only the unmatched
+pair to supply singleton vertex fibres. Lemma~\ref{lem:hyperplane} excludes this. A
+quadrilateral outside $\pm F$ has two vertices in each base. It cannot use a whole match in
+each, since coplanar edges in parallel levels would then share direction $W$. Both matches
+therefore switch signs. Its four images surround zero on two independent axes, so the
+projection is injective on its plane and $W$ meets its relative interior. At most two
+quadrilaterals can do this, since $W$ meets $\partial P$ twice. Together with the twelve in
+$\pm F$ this gives $D(P)\le14$, a contradiction.
+\end{proof}
+
+
+By polarity $f_0,f_4\ge18$. Since $N\le42$, their smaller value is eighteen or twenty.
+
+\begin{definition}
+A facet $F$ is \emph{full} if it contains one vertex from every antipodal pair of $P$. Two
+distinct vertices of $F$ \emph{cover} $F$ if every facet of $F$ contains at least one of them.
+\end{definition}
+For full $F$, the middle section $M=(F-F)/2$ cuts every face meeting both bases one dimension
+lower. Thus $f_3(M)=f_4-2$. The mixed edges and ridges contribute
+$f_0(M)+f_2(M)=f_1(M)+f_3(M)$ to $E$ by Euler. Adding both bases and applying
+$4f_1(M)\ge7f_0(M)+3f_3(M)-10$ from Lemma~\ref{lem:local} gives
+\begin{equation}\label{eq:covering}
+ 4(f_1(F)+f_3(F))+\tfrac72 f_0(M)\le2E+12-\tfrac72 f_4\le189 .
+\end{equation}
+Each covering pair $p,q$ gives two vertices $\pm(p-q)/2$ of $M$. Indeed, split a positive zero
+sum of facet normals between $p$ and $q$, sharing common normals. The opposite sums expose
+$p,q$ as strict extrema, so the exposing form recovers both endpoints.
+
+\begin{lemma}\label{lem:cover}
+No full facet is a triangle product. A full facet with $D(F^\circ)=1$ has at least eight
+facets. In particular, $1\le u\le2$ implies $f_0(F)+u-g\ne10$ for full $F$.
+\end{lemma}
+\begin{proof}
+In a triangle product the eighteen pairs in different rows and columns give
+$4(18+6)+7\cdot18=222>189$ in~\eqref{eq:covering}. If $f_0(F)+u-g=10$, then
+$D(F^\circ)=3f_3(F)-20$. With $1\le u\le2$ Lemma~\ref{lem:local} forces $f_3(F)=7$,
+$D(F^\circ)=1$.
+
+If $D(F^\circ)=1$, its unique quadrilateral lies in two three-faces $R$. All their other
+polygons are triangles, so Euler gives $f_2(R)=2f_0(R)-5$. A bound of five on either count
+forces a square pyramid. When both are pyramids, their apices are dual to distinct nonsimple
+facets of $F$. Each contains just one endpoint of the dual edge, with degree four there.
+
+Every vertex of full $F$ misses at least two facets. Otherwise $F$ is a pyramid and its base
+misses only the apex pair. If $f_3(F)\le7$, each dual three-face has at most five vertices.
+The two pyramids at the square span a quadrilateral joined to a segment. The nonpyramid
+$F^\circ$ has one further vertex. Dualizing about an interior point of the join thus realizes
+$F$ combinatorially as a cut of a quadrilateral joined to a segment $pq$. The apices $p,q$
+survive strictly, since their dual pyramids omit the seventh vertex. Each end facet
+misses the opposite apex and one cut point per discarded corner, so at least two corners are
+discarded. The cutting facet misses both apices and must miss a corner as well. Hence the cut
+crosses the base in a segment, and every surviving corner has a discarded opposite.
+
+Each apex covers with the two ends of the base cut and with each apex-edge cut point in the
+opposite end facet. Each surviving corner covers with both such cut points over its discarded
+opposite, since opposite corners meet all four side facets. This gives four pairs from the
+base cut and two per original corner, twelve in all. The cutting facet has at least six
+vertices and nine edges. The apices touch nine further edges and the clipped base supplies at
+least two others. Now~\eqref{eq:covering} gives $189\ge4(20+7)+7\cdot12=192$.
+\end{proof}
+
+Suppose $f_0\le20$. Every nonsimple facet has $g<u$ unless $g=u\ge3$, since equality requires
+ten vertices, making $F$ full with $f_0(F)+u-g=10$.
+
+A facet with $u=1$ contains two intersecting nonsimple ridges. Otherwise Lemma~\ref{lem:local}
+gives $D(F^\circ)=1$. The endpoints of the contributing edge both have degree five, so both
+three-faces at the dual square have five facets. They are square pyramids whose apices give
+distinct nonsimple ridges in $F$. Disjointness would require ten vertices, making $F$ full
+with $3f_3(F)=22-g\le22$, contrary to Lemma~\ref{lem:cover}. Neighbours across intersecting
+ridges cannot be opposite, so a unit-excess facet forces three nonsimple facet pairs. Hence
+$0<U\le2$ forces a single pair with $u=2$. Every ridge is then simple and $U^\circ=2U=4$.
+
+\begin{lemma}\label{lem:product-links}
+In a centrally symmetric five-polytope on twenty vertices, a triangle-product facet forces at
+least six nonsimple antipodal facet pairs. In particular $G\le U$ for $U\le7$ under the
+standing hypotheses.
+\end{lemma}
+\begin{proof}
+In a $3\times3$ product grid $F$, the ridges omit a row or a column. A facet meeting $F$ only
+in a square has at most eight vertices. Its disjoint opposite trace supplies at most three and
+the extra pair at most one. At eight the opposite trace is a triangle, impossible in a
+tetrahedral prism, where the four vertices off a square form another square. Thus a facet
+meeting a product only in a square is nonsimple.
+
+Call a square long if more than three facets contain it. At the square omitting row $i$ and
+column $j$, the two corresponding ridge neighbours otherwise share a ridge. If either is
+simple, that ridge is a triangular prism. Its two vertices off the square must be the antipode
+of $(i,j)$ and one from the extra pair, since the two grid ridges contain all other corners.
+Thus each short square needs its own omitted antipode as well as the extra pair. Beyond its
+grid ridge a tetrahedral prism has two vertices and a product three. Hence a prism neighbour
+has at least two long squares, a product neighbour at least one.
+
+At a long square the neighbours meet only there, so if one is a product the other is
+nonsimple. Each product neighbour can claim a private long square, and each prism neighbour
+half of each of two. Thus there are at least as many long squares as simple neighbours. Their
+square-only facets and the nonsimple ridge neighbours give six distinct pairs, since all their
+traces on $F$ meet.
+
+If $U\le7$, each of the six nonsimple pairs has $u\le2$ and loses at least one in $g-u$. At
+most five other pairs can gain one, as $f_4\le22$. Thus $G<U$ with a product and $G\le U$
+otherwise.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Orient $f_0\le f_4$. At eighteen every simple facet is a simplex by the prism and full-product
+exclusions. We claim $f_0(F)-5+g\le2u$ for every facet. Failure at a nonsimple facet gives
+$u+(u-g)<f_0(F)-5\le4$. Since $1\le u-g\le u$, this forces $u-g=1$, $u\le2$, and at least
+eight vertices. Eight would force $u=1$ and $D(F^\circ)=3f_3(F)-19\notin\{0,1\}$. At nine the
+facet is full with $f_0(F)+u-g=10$, contrary to Lemma~\ref{lem:cover}. Summing gives
+$2U-G\ge(f_{04}-5f_4)/2\ge(64-f_4)/2$, so $(64-f_4)/4\le U\le72-3f_4$ forces $f_4\le20$. At
+$(18,18)$ the two sides give at least $23+23>44\ge3T-10$. At $(18,20)$ we have $2U-G\ge22$ and
+$U\ge11$. Then $U\le2U^\circ$ and $U+U^\circ\le18$ give $6\le U^\circ\le7$. By
+Lemma~\ref{lem:product-links} the two sides give at least $22+6>26\ge3T-10$. Both
+violate~\eqref{eq:budgets}.
+
+At twenty $f_4\le22$. Each polar facet $F$ thus has at most eleven vertices and satisfies
+$f_0(F)\le4f_3(F)-15$. This is immediate at seven or more facets. At five or six facets Euler
+gives $f_0(F)+u=f_2(F)-f_3(F)\le\binom{f_3(F)}2-f_3(F)=4f_3(F)-15$, since each ridge
+determines a pair of facets. Summing gives $8f_1\ge f_{04}+300\ge452$, hence $f_1\ge58$ and
+$f_3\le62$. Since $U\le T\le6$, Lemma~\ref{lem:product-links} gives $G\le U\le2U^\circ$. The
+ridge count yields $3f_3\ge5f_4+f_{04}/2\ge7f_4+36$, forcing $f_4=20$. Now $3f_3\ge176$ and
+dually $3f_1\ge176$. Evenness and $E\le120$ force $f_1=f_3=60$. The ridge counts
+and~\eqref{eq:balance} give
+\[
+ a=G+2-U^\circ\le2+U-U^\circ,\qquad G-G^\circ=2(U^\circ-U).
+\]
+If $U^\circ>U$ then $G\ge2$ yet $a\le1$, contradicting $a\ge\min(2,G)$. By polarity
+$U=U^\circ\le4$, since $U+U^\circ\le9$. Lemma~\ref{lem:product-links} excludes triangle
+products.
+
+If $U>0$, the ridge excess $2U-U^\circ=U$ gives two nonsimple facet pairs. Each nonsimple
+facet has $g<u$ since $g\le a\le2$, so $2\le U-G=2-a$. This forces $a=G=0$ and $U=U^\circ=2$,
+whereas $U=2$ forces $U^\circ=4$. Thus $U=0$.
+
+The ridge count gives $f_{04}=160$. Each simple facet has at most eight vertices, so all
+twenty are tetrahedral prisms. At a triangle each incident prism has one base and one lateral
+ridge. They alternate, requiring at least four prisms. Each square lies in at least three.
+Thus $82=f_2\le20(8/4+6/3)=80$.
+\end{proof}
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{SWZ}
+R. Sanyal, A. Werner and G. M. Ziegler.
+\href{https://doi.org/10.1007/s00454-008-9104-8}{On Kalai's conjectures concerning centrally symmetric polytopes}.
+\emph{Discrete \& Computational Geometry} 41 (2009), 183--198.
+\end{thebibliography}
+\end{document}

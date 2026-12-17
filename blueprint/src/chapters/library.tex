@@ -1,0 +1,1780 @@
+\chapter{Results used from the existing library}
+\label{chap:library}
+
+% Results of the Lean library that the proof uses, each with its declaration.
+
+This chapter lists the declarations of the existing library \texttt{KalaiD5/} (the polytope library
+developed for an earlier formalization of the same theorem by another route) that the manuscript's
+argument uses; the two nodes on intrinsic polars (nodes~\ref{lib:intrinsic-polar}
+and~\ref{lib:intrinsic-polar-signature}) are new and live in \texttt{KalaiD5/Short/}. Every node names existing, proved declarations; its statement
+paraphrases the Lean statement with all of its hypotheses, and its source line names the
+manuscript lines that use it. Where the library's quantity differs from the manuscript's (a sign,
+a normalisation, a shift by a constant, the choice of triangulation, a weaker or stronger form),
+the node states the exact relation in a paragraph \emph{Relation to the manuscript}.
+
+\paragraph{Conventions.} All sets live in a real vector space $E$ (no topology, and no
+finite-dimensionality unless stated). $V(X)$ is the set of extreme points of $X$, and
+$\dim X$ is the dimension of the vector span (direction of the affine hull) of $X$. For a face
+$K$ of $X$, $\operatorname{rk} K = 0$ if $K = \emptyset$ and $\operatorname{rk} K = \dim K + 1$
+otherwise. We write
+\[
+  f_i(X) = \#\{K \text{ face of } X : \operatorname{rk} K = i+1\},\qquad
+  f_{ij}(X) = \#\{(G_1, G_2) : G_1 \subseteq G_2 \text{ faces},\ \operatorname{rk} G_1 = i+1,\
+  \operatorname{rk} G_2 = j+1\},
+\]
+so $f_i$ and $f_{ij}$ are the manuscript's face and flag numbers; in Lean they are
+\texttt{Nat.card \{K : Face X // K.rank = i + 1\}} and the corresponding subtype of pairs. A
+\emph{core point} of $X$ is a point $c$ with $\forall x\, \exists t > 0,\ c + t x \in X$; the polar
+of $X$ is $X^\circ = \{\ell \in E^* : \ell \le 1 \text{ on } X\}$, and the manuscript's polar about
+an interior point $c$ is $(X - c)^\circ$. All differences of counts are taken in $\mathbb{Z}$.
+
+\section{Basic notions}
+
+\begin{definition}[Polytopes, faces, ranks, face count, polar]
+\label{lib:basic-defs}
+\leanok
+\lean{KalaiD5.PolytopeSet, KalaiD5.FullDim, KalaiD5.CentralAt, KalaiD5.IsFaceOf, KalaiD5.Face,
+  KalaiD5.Face.rank, KalaiD5.faceCount, KalaiD5.polar, KalaiD5.E5, KalaiD5.CentralAt.core_zero}
+A set $P \subseteq E$ is a \emph{polytope} if $P = \operatorname{conv} S$ for a finite set $S$; it
+is \emph{full-dimensional} if its affine span is $E$; it is \emph{centrally symmetric about $c$}
+if $2c - x \in P$ for every $x \in P$. A \emph{face} of $P$ is a convex extreme subset of $P$
+(including $\emptyset$ and, for convex $P$, $P$ itself); faces are ordered by inclusion and ranked
+as in the conventions. $\sface(P)$ (\texttt{faceCount}) is the number of nonempty faces of $P$,
+including $P$. The polar is $P^\circ = \{\ell \in E^* : \forall x \in P,\ \ell(x) \le 1\}$. The
+ambient space of the main theorem is $E_5 = \R^5$ (\texttt{EuclideanSpace} $\R$ \texttt{(Fin 5)}). If $P$ is a
+full-dimensional polytope centrally symmetric about $0$, then $0$ is a core point of $P$
+(\texttt{CentralAt.core\_zero}).
+
+Used throughout; the face count is the manuscript's $\sface$ (L26--L27).
+\bpsource{kalai\_d5\_reduced.tex:L26--L31}
+\end{definition}
+
+\begin{theorem}[Faces of faces, covers, diamonds and polygon links]
+\label{lib:face-intervals}
+\leanok
+\lean{KalaiD5.Face.rank_strictMono, KalaiD5.Face.rank_eq_of_coe_eq, KalaiD5.Face.ofFace,
+  KalaiD5.Face.rank_ofFace, KalaiD5.IsFaceOf.inter, KalaiD5.IsFaceOf.of_subset,
+  KalaiD5.IsFaceOf.extremePoints_eq, KalaiD5.IsFaceOf.extremePoints_inter,
+  KalaiD5.Face.coe_inter_eq_of_rank_eq_add_one, KalaiD5.Face.extremePoints_ssubset_of_lt,
+  KalaiD5.Face.ncard_Ioo_eq_two, KalaiD5.Face.ncard_covers_eq_two_of_rank_add_two,
+  KalaiD5.PolytopeSet.exists_polygonLink, KalaiD5.PolytopeSet.triangle_test,
+  KalaiD5.PolytopeSet.exists_qpRidge_of_natCard_facets_eq_three}
+\uses{lib:basic-defs}
+Let $X$ be a polytope in a real vector space $E$ (no finite-dimensionality assumption); faces are
+ordered by inclusion.
+\begin{enumerate}
+\item[(1)] The rank is strictly monotone on the faces of $X$, and it depends only on the underlying
+  set: if $K$ is a face of $X$ and $L$ a face of some $Y$ with $K=L$ as sets, then
+  $\operatorname{rk}K=\operatorname{rk}L$. A face $G$ of a face $F$ of $X$ is a face of $X$
+  (\texttt{Face.ofFace}) of the same rank.
+\item[(2)] If $F,G$ are faces of $X$, then $F\cap G$ is a face of $X$ with
+  $V(F\cap G)=V(F)\cap V(G)$; $V(F)=F\cap V(X)$; and if $G\subseteq F$, then $G$ is a face of $F$.
+\item[(3)] If $A\le R_1$, $A\le R_2$ are faces with $R_1\ne R_2$ and
+  $\operatorname{rk}R_1=\operatorname{rk}R_2=\operatorname{rk}A+1$, then $R_1\cap R_2=A$. If $A<G$, then
+  $V(A)\subsetneq V(G)$.
+\item[(4)] (Diamond.) If $F\le G$ and $\operatorname{rk}G=\operatorname{rk}F+2$, exactly two faces lie
+  strictly between $F$ and $G$, both of rank $\operatorname{rk}F+1$. If $\operatorname{rk}F+2=\operatorname{rk}X$,
+  exactly two faces of rank $\operatorname{rk}F+1$ contain $F$; in particular a ridge lies in exactly two
+  facets.
+\item[(5)] (Polygon link.) If $\dim X=d$ and $C$ is a face with $\operatorname{rk}C+2=d$, then at least
+  three facets (faces of rank $d$) contain $C$, the number of ridges (rank $d-1$) containing $C$ equals
+  the number $q$ of facets containing $C$, and the facets containing $C$ can be indexed by
+  $\mathbb{Z}/q$ so that consecutive facets meet exactly in a ridge containing $C$.
+\item[(6)] (Triangle test.) In the situation of (5), let $F$ be a facet containing $C$, let $P\ne P'$ be
+  ridges with $C\le P\le F$ and $C\le P'\le F$ (the two faces strictly between $C$ and $F$, by (4)), and
+  let $G\ne F$, $G'\ne F$ be facets with $P\le G$ and $P'\le G'$. Then exactly three facets contain $C$
+  iff $G\cap G'\ne C$ (\texttt{PolytopeSet.triangle\_test}). If exactly three facets contain $C$, then
+  they are $F$, $G$, $G'$, and $G\cap G'$ is a ridge $Y$ with $Y\not\le F$, the only ridge containing $C$
+  that is not contained in $F$ (\texttt{PolytopeSet.exists\_qpRidge\_of\_natCard\_facets\_eq\_three}).
+\end{enumerate}
+
+Used for the face-lattice steps of L315--L333: the squares and ridges of a triangle-product facet, the
+ridge neighbours, and ``the two ridge neighbours otherwise share a ridge'' / ``at a long square the
+neighbours meet only there'' (L321--L322, L329), which are the two directions of the triangle test (6).
+
+\noindent\emph{Relation to the manuscript.} The manuscript uses these facts without mention. In (5) the
+manuscript's ``long'' square (in more than three facets) is $q>3$; the triangle test (6), proved from the
+cyclic order (5), is what turns ``three facets'' into ``the two other facets share a ridge'' and ``more
+than three'' into ``they meet only in the square'' (Lemma~\ref{lem:square-links}).
+\bpsource{kalai\_d5\_reduced.tex:L315--L333}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Ranks, small faces, vertices and edges]
+\label{lib:face-basics}
+\leanok
+\lean{KalaiD5.Face.rank_eq_finrank_vectorSpan_add_one, KalaiD5.Face.rank_eq_zero_iff,
+  KalaiD5.Face.rank_le, KalaiD5.Face.coe_eq_iff_rank_eq, KalaiD5.Face.rank_eq_one_iff,
+  KalaiD5.Face.rank_eq_two_iff, KalaiD5.extremePoints_segment, KalaiD5.IsFaceOf.trans,
+  KalaiD5.IsFaceOf.polytopeSet, KalaiD5.IsFaceOf.inter_of_subset, KalaiD5.IsFaceOf.eq_convexHull_inter,
+  KalaiD5.PolytopeSet.extremePoints_nonempty, KalaiD5.PolytopeSet.extremePoints_finite,
+  KalaiD5.PolytopeSet.convexHull_extremePoints, KalaiD5.PolytopeSet.finiteDimensional_vectorSpan,
+  KalaiD5.isEdge_iff_isFaceOf_segment, KalaiD5.IsEdge.symm, KalaiD5.IsEdge.mem_extremePoints_right}
+\uses{lib:basic-defs, lib:face-intervals}
+Let $X\subseteq E$ ($E$ an arbitrary real vector space). Items (1), (3) and (5) need no polytope hypothesis
+except where one is stated.
+\begin{enumerate}
+\item[(1)] For a nonempty face $K$ of $X$, $\operatorname{rk}K=\dim K+1$; for any face, $\operatorname{rk}K=0$ iff
+  $K=\emptyset$.
+\item[(2)] Let $X$ be a polytope. Every face $G$ has $\operatorname{rk}G\le\dim X+1$, and if $X\ne\emptyset$ then $G=X$
+  iff $\operatorname{rk}G=\dim X+1$. The faces of rank $1$ are the singletons $\{v\}$ of vertices $v$, and the faces of
+  rank $2$ are the segments $[v,w]$ between two distinct vertices. For any $x,y$, the extreme points of the segment
+  $[x,y]$ are $x$ and $y$.
+\item[(3)] A face of a face of $X$ is a face of $X$; a face of a polytope is a polytope. If $C$ is a face of $X$ and
+  $X'\subseteq X$ is convex, then $C\cap X'$ is a face of $X'$. If $S$ is a finite set and $F$ is a face of
+  $\operatorname{conv}S$, then $F=\operatorname{conv}(S\cap F)$.
+\item[(4)] A polytope $X$ has finitely many vertices, $X=\operatorname{conv}V(X)$, $V(X)\ne\emptyset$ if
+  $X\ne\emptyset$, and the vector span of $X$ is finite-dimensional.
+\item[(5)] $\mathrm{IsEdge}(X,x,y)$ (some face of rank $2$ is the segment $[x,y]$) holds iff $x\ne y$ and $[x,y]$ is a
+  face of $X$; it is symmetric in $x,y$, and its endpoints are vertices of $X$.
+\end{enumerate}
+
+Used for the faces of Hanner polytopes in the induction proofs of Lemma~\ref{lem:hanner-facts}(b),(d) (L34--L38).
+\bpsource{kalai\_d5\_reduced.tex:L34--L38}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Central symmetry: centre, uniqueness, faces through the centre]
+\label{lib:central-symmetry}
+\leanok
+\lean{KalaiD5.CentralAt.image_eq, KalaiD5.CentralAt.center_mem, KalaiD5.CentralAt.unique,
+  KalaiD5.CentralAt.eq_of_zero_mem, KalaiD5.CentralAt.eq_of_mem_of_neg_mem, KalaiD5.CentralAt.isFaceOf_neg,
+  KalaiD5.CentralAt.neg_extremePoints, KalaiD5.centralAt_zero_image_sub_iff, KalaiD5.image_sub_eq_neg_vadd,
+  KalaiD5.FullDim.nonempty}
+\uses{lib:basic-defs}
+Let $P\subseteq E$ ($E$ arbitrary).
+(1) If $P$ is centrally symmetric about $c$, the point reflection $x\mapsto2c-x$ maps $P$ onto $P$; if moreover $P$ is
+convex and nonempty, then $c\in P$; if $P$ is a nonempty polytope that is also centrally symmetric about $c'$, then
+$c=c'$.
+(2) If $P$ is centrally symmetric about $0$: a face $F$ of $P$ with $0\in F$ is $P$; a face of $P$ containing some $x$
+and $-x$ is $P$; $-F$ is a face of $P$ whenever $F$ is; and $-V(P)=V(P)$.
+(3) $P-c=\{x-c:x\in P\}$ (the image of $P$ under $x\mapsto x-c$, equal to the translate $-c+P$) is centrally symmetric
+about $0$ iff $P$ is centrally symmetric about $c$.
+(4) A full-dimensional set is nonempty.
+
+Used for ``centred'' and ``centrally symmetric about $c_K$'' (L32--L38) and for ``a face $K$ with $K=-K$ would contain
+$0$'' (L43).
+\bpsource{kalai\_d5\_reduced.tex:L32--L43}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Faces under injective affine maps]
+\label{lib:face-transport}
+\leanok
+\lean{KalaiD5.isFaceOf_image_iff, KalaiD5.isFaceOf_image_iff_of_injective,
+  KalaiD5.IsFaceOf.preimage_of_injective, KalaiD5.extremePoints_image_of_injective,
+  KalaiD5.Face.rank_image_of_injective}
+\uses{lib:basic-defs}
+Let $\varphi:E'\to E$ be an injective affine map and $P\subseteq E'$ (no polytope hypothesis). Then $\varphi(F)$ is a
+face of $\varphi(P)$ iff $F$ is a face of $P$ (stated separately for affine equivalences); every face $G$ of
+$\varphi(P)$ is $\varphi(\varphi^{-1}(G))$ with $\varphi^{-1}(G)$ a face of $P$; $V(\varphi(P))=\varphi(V(P))$; and
+$\operatorname{rk}\varphi(F)=\operatorname{rk}F$ for every face $F$ of $P$.
+
+Used to move faces along the sum map $V\times W\to E$, along translations $x\mapsto x-c$ and along point reflections
+(Lemma~\ref{lem:hanner-facts}(b),(d); L36--L38).
+\bpsource{kalai\_d5\_reduced.tex:L36--L38}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\section{Hanner polytopes, products and free sums}
+
+\begin{definition}[The two definitions of Hanner polytopes]
+\label{lib:hanner-defs}
+\leanok
+\lean{KalaiD5.HannerIn, KalaiD5.Hanner, KalaiD5.StdHanner}
+\uses{lib:basic-defs}
+$\mathrm{HannerIn}(V, A)$ (``$A$ is a Hanner polytope spanning the subspace $V$ of $E$'') is the
+least relation such that: $\mathrm{HannerIn}(0, \{0\})$; $\mathrm{HannerIn}(\R v, [-v, v])$ for
+$v \ne 0$; and if $\mathrm{HannerIn}(V, A)$, $\mathrm{HannerIn}(W, B)$ and $V \cap W = 0$, then
+$\mathrm{HannerIn}(V + W, A + B)$ (product, realised as a Minkowski sum) and
+$\mathrm{HannerIn}(V + W, \operatorname{conv}(A \cup B))$ (free sum). $\mathrm{Hanner}(P)$ means
+$\mathrm{HannerIn}(E, P)$. The standard family $\mathrm{StdHanner}(n, H)$, $H \subseteq \R^n$, is
+generated by $\{0\} \subseteq \R^0$, $[-1, 1] \subseteq \R^1$, and, for $\mathrm{StdHanner}(n, A)$
+and $\mathrm{StdHanner}(m, B)$, the product $A \times B$ and the free sum
+$\operatorname{conv}((A \times \{0\}) \cup (\{0\} \times B))$, both placed in $\R^{n+m}$ by
+concatenation of coordinates.
+
+These are the manuscript's Hanner polytopes ``built from segments by products and free sums in
+complementary subspaces'' (L32).
+\bpsource{kalai\_d5\_reduced.tex:L32--L33}
+\end{definition}
+
+\begin{theorem}[Agreement of the two definitions]
+\label{lib:hanner-std}
+\leanok
+\lean{KalaiD5.hanner_iff_exists_stdHanner, KalaiD5.hanner_iff_exists_stdHanner_five,
+  KalaiD5.HannerIn.exists_stdHanner}
+\uses{lib:hanner-defs}
+(1) For every $A$ and subspace $V$ with $\mathrm{HannerIn}(V, A)$ there are $n$, a standard Hanner
+polytope $H \subseteq \R^n$ and an injective linear map $f : \R^n \to E$ with range $V$ and
+$A = f(H)$. (2) $\mathrm{Hanner}(P)$ holds iff $P = e(H)$ for some $n$, some linear equivalence
+$e : \R^n \to E$ and some $H$ with $\mathrm{StdHanner}(n, H)$. (3) For $Q \subseteq E_5$,
+$\mathrm{Hanner}(Q)$ iff $Q = e(H)$ for a linear equivalence $e : \R^5 \to E_5$ and some $H$ with
+$\mathrm{StdHanner}(5, H)$.
+
+Used for ``affine images of Hanner polytopes'' in the statement of the theorem (L28--L31) and for the
+frozen form \texttt{kalai\_d5\_equality\_std}.
+\bpsource{kalai\_d5\_reduced.tex:L28--L33}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Structure of Hanner polytopes]
+\label{lib:hanner-structure}
+\leanok
+\lean{KalaiD5.HannerIn.polytopeSet, KalaiD5.HannerIn.subset, KalaiD5.HannerIn.centralAt,
+  KalaiD5.HannerIn.nonempty, KalaiD5.HannerIn.zero_mem, KalaiD5.HannerIn.span_eq,
+  KalaiD5.HannerIn.affineSpan_eq, KalaiD5.HannerIn.finite, KalaiD5.HannerIn.eq_singleton_zero,
+  KalaiD5.HannerIn.convexHull_zero_union, KalaiD5.hannerIn_span_iff, KalaiD5.HannerIn.map,
+  KalaiD5.hanner_image_linearEquiv_iff, KalaiD5.Hanner.polytopeSet, KalaiD5.Hanner.fullDim,
+  KalaiD5.Hanner.centralAt}
+\uses{lib:hanner-defs, lib:basic-defs}
+Let $E$ be a real vector space (no finite-dimensionality assumption) and $\mathrm{HannerIn}(U,A)$. Then $A$ is a
+nonempty polytope with $A\subseteq U$, centrally symmetric about $0$, with $0\in A$, $\operatorname{span}A=U$ and
+$\operatorname{aff}A=U$ (as an affine subspace), and $U$ is finite-dimensional. If $U=0$ then $A=\{0\}$; in general
+$\operatorname{conv}(\{0\}\cup A)=A$. A set $A$ satisfies $\mathrm{HannerIn}(U,A)$ for some $U$ iff
+$\mathrm{HannerIn}(\operatorname{span}A,A)$. If $f:E\to F$ is an injective linear map, then
+$\mathrm{HannerIn}(f(U),f(A))$; for a linear equivalence $e:E\to F$ and $P\subseteq E$,
+$\mathrm{Hanner}(e(P))\iff\mathrm{Hanner}(P)$. If $\mathrm{Hanner}(P)$, then $P$ is a full-dimensional polytope centrally
+symmetric about $0$.
+
+Used for ``a $d$-dimensional Hanner polytope is full-dimensional in a $d$-dimensional subspace and centred'' and for
+the induction proofs of Lemma~\ref{lem:hanner-facts}(b),(d) (L32--L38); the linear invariance is ``up to invertible
+linear maps'' (L28--L32).
+\bpsource{kalai\_d5\_reduced.tex:L28--L38}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Hanner decomposition]
+\label{lib:hanner-decomp}
+\leanok
+\lean{KalaiD5.HannerIn.exists_decomp_of_two_le_finrank}
+\uses{lib:hanner-defs}
+If $\mathrm{HannerIn}(V, A)$ and $\dim V \ge 2$, then there are nonzero subspaces $V_1, V_2$ with
+$V_1 \cap V_2 = 0$ and $V_1 + V_2 = V$, and sets $A_1, A_2$ with $\mathrm{HannerIn}(V_1, A_1)$ and
+$\mathrm{HannerIn}(V_2, A_2)$, such that $A = A_1 + A_2$ or $A = \operatorname{conv}(A_1 \cup A_2)$.
+
+Used where the manuscript argues on a Hanner polytope through its last product or free-sum step
+(L34--L38, and the equality analysis at L175--L200).
+\bpsource{kalai\_d5\_reduced.tex:L32--L38}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Face count of Hanner polytopes]
+\label{lib:hanner-face-count}
+\leanok
+\lean{KalaiD5.StdHanner.faceCount_eq, KalaiD5.HannerIn.faceCount_eq, KalaiD5.Hanner.faceCount_eq}
+\uses{lib:hanner-defs, lib:hanner-std, lib:face-prod, lib:free-sum}
+If $\mathrm{StdHanner}(n, H)$ then $\sface(H) = 3^n$. If $\mathrm{HannerIn}(V, A)$ then
+$\sface(A) = 3^{\dim V}$. If $\mathrm{Hanner}(P)$ then $\sface(P) = 3^{\dim E}$. No
+finite-dimensionality hypothesis is made: it follows from the Hanner hypothesis.
+
+This is the manuscript's ``Both operations multiply $\sface$ (use polarity for free sums), giving
+$3^d$ in dimension $d$'' (L33).
+\bpsource{kalai\_d5\_reduced.tex:L32--L33}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Hanner polytopes have $243$ faces in dimension five]
+\label{lib:hanner-243}
+\leanok
+\lean{KalaiD5.faceCount_eq_243_of_hanner}
+\uses{lib:hanner-face-count, lib:face-count-affine}
+For $P \subseteq E_5$ and $c \in E_5$: if $P - c = \{x - c : x \in P\}$ is a Hanner polytope, then
+$\sface(P) = 243$.
+
+This is the ``if'' direction of the equality case of the main theorem (L28--L31), as derived in
+the manuscript from L33.
+\bpsource{kalai\_d5\_reduced.tex:L28--L33}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Polars, products and free sums of Hanner polytopes]
+\label{lib:hanner-polar}
+\leanok
+\lean{KalaiD5.Hanner.polar, KalaiD5.hanner_polar_iff, KalaiD5.hanner_prod, KalaiD5.hanner_freeSum}
+\uses{lib:hanner-defs, lib:hanner-std}
+(1) If $\mathrm{Hanner}(P)$ then $\mathrm{Hanner}(P^\circ)$ in $E^*$. (2) If $E$ is
+finite-dimensional, $P$ is a polytope and $0 \in P$, then $\mathrm{Hanner}(P^\circ)$ iff
+$\mathrm{Hanner}(P)$. (3) If $\mathrm{Hanner}(A)$ in $V$ and $\mathrm{Hanner}(B)$ in $W$, then
+$A \times B$ and $\operatorname{conv}((A \times \{0\}) \cup (\{0\} \times B))$ are Hanner in
+$V \times W$.
+
+Used where the manuscript passes between $P$ and $P^\circ$ in the equality case (L33, and
+$P^\circ = A \times \operatorname{bipyr}(B \times [-1,1])$ at L193--L195).
+\bpsource{kalai\_d5\_reduced.tex:L32--L38}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Faces of products]
+\label{lib:face-prod}
+\leanok
+\lean{KalaiD5.IsFaceOf.prod, KalaiD5.IsFaceOf.eq_prod, KalaiD5.faceCount_prod, KalaiD5.PolytopeSet.prod}
+\uses{lib:basic-defs}
+For arbitrary $P \subseteq E$, $Q \subseteq E'$: a product $F \times G$ of faces is a face of
+$P \times Q$; every face $H$ of $P \times Q$ equals $\pi_1(H) \times \pi_2(H)$; hence
+$\sface(P \times Q) = \sface(P)\,\sface(Q)$ (no finiteness needed). A product of polytopes is a
+polytope.
+
+Used for ``products multiply $\sface$'' (L33) and ``product faces split'' (L37).
+\bpsource{kalai\_d5\_reduced.tex:L33--L37}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Free sums]
+\label{lib:free-sum}
+\leanok
+\lean{KalaiD5.polar_freeSum, KalaiD5.PolytopeSet.freeSum, KalaiD5.faceCount_freeSum,
+  KalaiD5.faceCount_freeSum_of_centralAt, KalaiD5.polar_prod}
+\uses{lib:face-prod, lib:polar-face-count}
+For $A \subseteq V$, $B \subseteq W$ write $A \oplus B = \operatorname{conv}((A \times \{0\}) \cup
+(\{0\} \times B)) \subseteq V \times W$. Then $(A \oplus B)^\circ$ is the image of
+$A^\circ \times B^\circ$ under the canonical equivalence $V^* \times W^* \cong (V \times W)^*$; if
+$A, B$ are polytopes, so is $A \oplus B$. If $V, W$ are finite-dimensional, $A, B$ are polytopes
+and $0$ is a core point of each, then $\sface(A \oplus B) = \sface(A)\,\sface(B)$; in particular
+this holds for full-dimensional polytopes centrally symmetric about $0$. Dually, if $V, W$ are
+finite-dimensional and $A, B$ are polytopes with core point $0$, then $(A \times B)^\circ$ is the
+image of $A^\circ \oplus B^\circ$ under the same equivalence.
+
+This is ``free sums multiply $\sface$ (use polarity)'' (L33).
+\bpsource{kalai\_d5\_reduced.tex:L32--L33}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Internal products and free sums]
+\label{lib:internal-sum}
+\leanok
+\lean{KalaiD5.faceCount_add_of_isCompl, KalaiD5.faceCount_convexHull_union_of_isCompl}
+\uses{lib:face-prod, lib:free-sum}
+Let $V, W$ be complementary subspaces of $E$ and $A \subseteq V$, $B \subseteq W$. Then
+$\sface(A + B) = \sface(A)\,\sface(B)$. If moreover $E$ is finite-dimensional, $A, B$ are polytopes,
+and $0$ is a core point of $A$ within $V$ and of $B$ within $W$ (every $x \in V$ has $t x \in A$
+for some $t > 0$, and likewise for $B$), then $\sface(\operatorname{conv}(A \cup B)) =
+\sface(A)\,\sface(B)$.
+
+Used for products and free sums ``in complementary subspaces'' (L32--L33), e.g.\ $S = A \times B$
+and $K = A \times \operatorname{bipyr}(B)$ at L188--L193.
+\bpsource{kalai\_d5\_reduced.tex:L32--L33}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Sums and hulls in independent subspaces]
+\label{lib:independent-sum}
+\leanok
+\lean{KalaiD5.exists_dual_eqOn_of_disjoint, KalaiD5.PolytopeSet.extremePoints_add_of_disjoint,
+  KalaiD5.IsEdge.add_right_of_disjoint, KalaiD5.IsEdge.add_left_of_disjoint,
+  KalaiD5.isEdge_convexHull_union_of_disjoint, KalaiD5.IsFaceOf.fst_image, KalaiD5.IsFaceOf.snd_image,
+  KalaiD5.Face.rank_prod_add_one}
+\uses{lib:face-prod, lib:face-basics}
+Let $V,W\le E$ be subspaces with $V\cap W=0$ (no finite-dimensionality assumption).
+(1) For linear forms $\varphi,\psi$ on $E$ there is a linear form agreeing with $\varphi$ on $V$ and with $\psi$ on $W$.
+(2) For polytopes $A\subseteq V$ and $B\subseteq W$: $V(A+B)=V(A)+V(B)$; an edge $[a,a']$ of $A$ plus a vertex $b$ of
+$B$ is an edge $[a+b,a'+b]$ of $A+B$, and symmetrically.
+(3) If moreover $0\in A$ and $0\in B$, then for every nonzero vertex $a$ of $A$ and every nonzero vertex $b$ of $B$, the
+segment $[a,b]$ is an edge of $\operatorname{conv}(A\cup B)$.
+(4) (Products; arbitrary $P\subseteq E$, $Q\subseteq E'$.) The two projections of a face of $P\times Q$ are faces of $P$
+and of $Q$. For polytopes $P$, $Q$ and nonempty faces $K$ of $P$ and $L$ of $Q$,
+$\operatorname{rk}(K\times L)+1=\operatorname{rk}K+\operatorname{rk}L$.
+
+Used for ``in a join of dimension at least two every cross pair is an edge'' (L37--L38) and for the vertices, faces
+and ranks of products (``product faces split'', L34--L37), in Lemma~\ref{lem:hanner-facts}(b),(d).
+\bpsource{kalai\_d5\_reduced.tex:L34--L38}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Invariance of the face count]
+\label{lib:face-count-affine}
+\leanok
+\lean{KalaiD5.faceCount_image_affineEquiv, KalaiD5.faceCount_image_of_injective}
+\uses{lib:basic-defs}
+For an affine equivalence $e : E \to E'$ and any $P \subseteq E$, $\sface(e(P)) = \sface(P)$; the
+same holds for any injective affine map $\varphi : E' \to E$ and any $P \subseteq E'$:
+$\sface(\varphi(P)) = \sface(P)$.
+
+Used for ``affine images'' (L30) and whenever a polytope is translated to be centred at $0$ or
+moved into its affine hull (L50--L52, L151--L152).
+\bpsource{kalai\_d5\_reduced.tex:L28--L31}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\section{The theorem in dimensions at most four}
+
+\begin{theorem}[Bound and equality in dimension four]
+\label{lib:dim-four}
+\leanok
+\lean{KalaiD5.CentralAt.eighty_one_le_faceCount_of_finrank_eq_four,
+  KalaiD5.CentralAt.hanner_of_faceCount_eq_eighty_one_of_finrank_eq_four}
+\uses{lib:basic-defs, lib:hanner-defs}
+Let $E$ be finite-dimensional with $\dim E = 4$ and $X \subseteq E$ a full-dimensional polytope
+centrally symmetric about $0$. Then $81 \le \sface(X)$, and if $\sface(X) = 81$ then
+$\mathrm{Hanner}(X)$.
+
+This is the four-dimensional case of the lower-dimensional theorem cited at L152.
+\bpsource{kalai\_d5\_reduced.tex:L150--L152}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Bound and equality in dimensions at most four]
+\label{lib:low-dim}
+\leanok
+\lean{KalaiD5.CentralAt.three_pow_finrank_le_faceCount_of_finrank_le_four,
+  KalaiD5.CentralAt.hannerIn_of_faceCount_eq_three_pow_of_finrank_le_four}
+\uses{lib:dim-four, lib:hanner-defs, lib:face-count-affine}
+Let $A \subseteq E$ ($E$ arbitrary) be a nonempty polytope centrally symmetric about $0$, with
+$k = \dim A \le 4$. Then $3^k \le \sface(A)$; and if $\sface(A) = 3^k$, then
+$\mathrm{HannerIn}(\operatorname{span} A, A)$.
+
+Used for the bipyramid base (L150--L152) and for $K$ and $S$ of dimension four or three
+(L175--L176).
+
+\noindent\emph{Relation to the manuscript.} The manuscript cites the lower-dimensional theorem
+[SWZ, Theorem~1.1 and Section~2.3] for polytopes centred at an arbitrary centre; the library
+form requires the centre to be $0$. A polytope centred at $c$ is first translated by $-c$
+(node~\ref{lib:face-count-affine}), and ``Hanner'' in the manuscript's sense means that the
+translate is $\mathrm{HannerIn}$ its span.
+\bpsource{kalai\_d5\_reduced.tex:L150--L152, L175--L176}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\section{Euler relations, flag identities and antipodal evenness}
+
+\begin{theorem}[Euler's relation in dimensions three, four and five]
+\label{lib:euler}
+\leanok
+\lean{KalaiD5.PolytopeSet.natCard_rank_eq_one, KalaiD5.PolytopeSet.sum_range_neg_one_pow_natCard_rank,
+  KalaiD5.PolytopeSet.euler_three, KalaiD5.PolytopeSet.euler_four, KalaiD5.PolytopeSet.euler_five}
+\uses{lib:basic-defs}
+Let $X$ be a polytope. Then $f_0(X) = |V(X)|$. If $X$ is nonempty with $\dim X = d$, then
+$\sum_{k=0}^{d+1} (-1)^k \#\{K : \operatorname{rk} K = k\} = 0$. In particular (with no
+nonemptiness hypothesis, which follows from the dimension):
+if $\dim X = 3$ then $f_0 - f_1 + f_2 = 2$; if $\dim X = 4$ then $f_0 - f_1 + f_2 - f_3 = 0$; if
+$\dim X = 5$ then $f_0 - f_1 + f_2 - f_3 + f_4 = 2$.
+
+Used for ``Euler gives $f_2 = E - N + 2$'' (L42) and ``Euler in $F$'' (L67--L68).
+\bpsource{kalai\_d5\_reduced.tex:L42--L43, L66--L68}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Face count in dimensions four and five]
+\label{lib:face-count-dim}
+\leanok
+\lean{KalaiD5.PolytopeSet.faceCount_eq_of_finrank_eq_five,
+  KalaiD5.PolytopeSet.faceCount_eq_of_finrank_eq_four}
+\uses{lib:euler}
+For a polytope $P$ with $\dim P = 5$, $\sface(P) = 2(f_0 + f_2 + f_4) - 1$. For a polytope $X$ with
+$\dim X = 4$, $\sface(X) = 1 + 2 f_1 + 2 f_3$.
+
+\noindent\emph{Relation to the manuscript.} With $N = f_0 + f_4$, $E = f_1 + f_3$ and Euler
+$f_2 = E - N + 2$ (node~\ref{lib:euler}), the first identity is $\sface(P) = 2E + 3$ (L43).
+\bpsource{kalai\_d5\_reduced.tex:L42--L43}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Antipodal evenness and $\sface(P) \bmod 4$]
+\label{lib:antipodal-even}
+\leanok
+\lean{KalaiD5.CentralAt.neg_ne_self, KalaiD5.CentralAt.even_natCard_rank,
+  KalaiD5.CentralAt.even_natCard_rank_polar, KalaiD5.CentralAt.faceCount_mod_four,
+  KalaiD5.CentralAt.even_natCard_flag_vertex_facet}
+\uses{lib:face-count-dim, lib:polar-face-equiv}
+Let $P$ be centrally symmetric about $0$. (1) For a nonempty face $F \ne P$, $-F \ne F$. (2) For
+$1 \le k \le \dim P$, the number of faces of rank $k$ is even (no polytope hypothesis is needed).
+(3) If $E$ is finite-dimensional and $P$ is a full-dimensional polytope, then for
+$1 \le k \le \dim E$ the number of faces of $P^\circ$ of rank $k$ is even. (4) If $P$ is a polytope
+with $\dim P = 5$, then $\sface(P) \equiv 3 \pmod 4$. (5) If $\dim E = 5$ and $P$ is a full-dimensional
+polytope, then the number $f_{04}$ of flags $G_1 \subseteq G_2$ of faces with $\operatorname{rk} G_1 = 1$ and
+$\operatorname{rk} G_2 = 5$ (vertex--facet incidences) is even: $(G_1, G_2) \mapsto (-G_1, -G_2)$ has no fixed point.
+
+This is ``$\sface(P) = 2E + 3 \equiv 3 \pmod 4$, since antipodality makes $E$ even'' (L43): (2)
+gives $f_1, f_3$ even. (5) is the evenness of $f_{04}$ stated in Lemma~\ref{lem:euler-five}(c).
+\bpsource{kalai\_d5\_reduced.tex:L41--L43}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Euler in vertex figures and the flag identities]
+\label{lib:vertex-figure-euler}
+\leanok
+\lean{KalaiD5.PolytopeSet.euler_vertex_facet,
+  KalaiD5.PolytopeSet.natCard_flag_zero_two_eq_of_finrank_eq_four,
+  KalaiD5.PolytopeSet.natCard_flag_one_three_eq_of_finrank_eq_four,
+  KalaiD5.PolytopeSet.natCard_flag_zero_three_eq, KalaiD5.PolytopeSet.natCard_flag_one_four_eq}
+\uses{lib:euler}
+Let $X$ be a polytope. (1) If $F$ is a face of $X$ of rank $5$ and $v \in F$ is a vertex of $X$,
+and $a_j$ is the number of faces $H$ of $X$ with $v \in H \subseteq F$ and $\operatorname{rk} H =
+j+1$, then $a_1 - a_2 + a_3 = 2$ (Euler in the vertex figure of $v$ in $F$). (2) If $\dim X = 4$:
+$f_{02} = 2 f_1 + f_{03} - 2 f_0$ and $f_{13} = f_{03} + 2 f_1 - 2 f_0$. (3) If $\dim X = 5$:
+$f_{03} = f_{04} + f_{02} - 2 f_1$ and $f_{14} = f_{04} + f_{24} - 2 f_3$.
+
+(2) is ``Euler in the vertex figures gives $f_{03} = f_{02} - 2f_1 + 2f_0$'' (L66--L67) and, with
+it, $f_{13} = f_{02}$ (L74); the first identity of (3) is ``$f_{02} = f_{03} - f_{04} + 2f_1$''
+(L124--L125).
+\bpsource{kalai\_d5\_reduced.tex:L66--L67, L74, L124--L125}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Flag counts as sums over faces; ridges in two facets]
+\label{lib:flag-sums}
+\leanok
+\lean{KalaiD5.PolytopeSet.natCard_flag_pair_eq_finsum, KalaiD5.PolytopeSet.natCard_flag_ridge_facet}
+\uses{lib:basic-defs}
+Let $X$ be a polytope. For all $i, j$, $f_{ij}(X) = \sum_{G} f_i(G)$, the sum over the faces $G$ of
+$X$ of rank $j+1$ (with the faces of $G$ counted as faces of the set $G$). If $\dim X = k + 2$, then
+$f_{k,k+1}(X) = 2 f_k(X)$: every ridge lies in exactly two facets.
+
+Used to sum local quantities over facets: $2U = f_{14} - 2f_{04}$ and $2U^\circ = f_{03} - 2f_{04}$
+(L105--L106), ``every ridge belongs to two facets'' (L106--L107, L112), and $\sum_P D(F)$ (L131).
+
+\noindent\emph{Relation to the manuscript.} The manuscript's $U, G$ sum over one facet per
+antipodal pair (L50). The library has both forms: sums over all facets (this node and the facet
+sums of node~\ref{lib:facet-sums}) and sums over antipodal pairs, as a quotient
+$\mathrm{AntipodalPairs}(P, 5)$ with the descent $\mathrm{pairLift}$ of a negation-invariant
+function and $\mathrm{pairCharge} = \mathrm{pairLift}(\mathrm{charge})$
+(node~\ref{lib:antipodal-pairs}). The bridge is
+\texttt{CentralAt.finsum\_eq\_two\_mul\_finsum\_pairLift}: for $P$ centred at $0$ and
+$1 \le k \le \dim P$, the sum over all faces of rank $k$ is twice the sum over the pairs. In the
+library's notation the manuscript's $U$ is $\sum_{\pi \in \mathrm{AntipodalPairs}(P, 5)}
+\mathrm{pairCharge}(\pi)$ and $G$ is $\sum_{\pi} \mathrm{pairLift}(g_2^{\mathrm{tor}})(\pi)$
+(node~\ref{lib:local-g}). For centrally symmetric $P$, the sums of $u$ and $g$ over all facets are therefore $2U$ and
+$2G$, not $U$ and $G$.
+\bpsource{kalai\_d5\_reduced.tex:L50, L105--L113, L130--L131}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Three-polytopes: triangulated two-skeleton count]
+\label{lib:three-face-count}
+\leanok
+\lean{KalaiD5.PolytopeSet.edges_add_finsum_excess_twoFaces,
+  KalaiD5.PolytopeSet.ncard_twoSkeleton_of_finrank_eq_three}
+\uses{lib:euler, lib:rigidity-defs}
+For a polytope $R$ with $\dim R = 3$: $f_1(R) + \sum_C (|V(C)| - 3) = 3 f_0(R) - 6$, the sum over
+the two-faces $C$ of $R$; equivalently, for every apex choice $a$, the triangulated two-skeleton
+$B_R$ has $|B_R| + 6 = 3 f_0(R)$ bars.
+
+This is ``a triangulated three-face $R$ \dots{} with $3f_0(R) - 6$ edges'' (L121).
+\bpsource{kalai\_d5\_reduced.tex:L120--L121}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\section{Polarity}
+
+\begin{theorem}[The polar of a centred polytope]
+\label{lib:polar-basic}
+\leanok
+\lean{KalaiD5.zero_mem_polar, KalaiD5.PolytopeSet.core_polar, KalaiD5.PolytopeSet.fullDim_polar,
+  KalaiD5.PolytopeSet.polytopeSet_polar, KalaiD5.centralAt_polar, KalaiD5.PolytopeSet.polar_polar}
+\uses{lib:basic-defs}
+Let $X\subseteq E$.
+(1) $0\in X^\circ$.
+(2) If $X$ is a polytope, then $0$ is a core point of $X^\circ$ (every $\ell\in E^*$ has $t\ell\in X^\circ$ for some
+$t>0$) and $X^\circ$ is full-dimensional in $E^*$ (no finite-dimensionality assumption).
+(3) If $E$ is finite-dimensional, $X$ is a polytope and $0$ is a core point of $X$, then $X^\circ$ is a polytope.
+(4) If $X$ is centrally symmetric about $0$, so is $X^\circ$.
+(5) (Bipolar.) If $E$ is finite-dimensional, $X$ is a polytope and $0\in X$, then $(X^\circ)^\circ$ is the image of $X$
+under the evaluation isomorphism $E\to E^{**}$ (\texttt{Module.evalEquiv}).
+
+Used for ``$P^\circ$ is again a centrally symmetric five-polytope'' and $(P^\circ)^\circ=P$
+(Definition~\ref{def:notation}(O), Lemma~\ref{lem:euler-five}(d); L50--L52), and for the polarity clause
+Lemma~\ref{lem:hanner-facts}(e) (L33).
+\bpsource{kalai\_d5\_reduced.tex:L33, L50--L52}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Face lattice of the polar]
+\label{lib:polar-face-equiv}
+\leanok
+\lean{KalaiD5.polarFaceEquiv, KalaiD5.rank_add_rank_polarFaceEquiv, KalaiD5.natCard_rank_polar,
+  KalaiD5.natCard_rank_polar_sub}
+\uses{lib:basic-defs}
+Let $E$ be finite-dimensional, $d = \dim E$, and $X$ a polytope with core point $0$. The map
+$G \mapsto G^\diamond = \{\ell \in X^\circ : \ell = 1 \text{ on } G\}$ is an inclusion-reversing
+bijection from the faces of $X$ onto the faces of $X^\circ$, with $\operatorname{rk} G +
+\operatorname{rk} G^\diamond = d + 1$. Hence for $j + k = d + 1$ the number of faces of $X^\circ$
+of rank $k$ equals the number of faces of $X$ of rank $j$. The same count holds for a polytope $X$
+with an arbitrary core point $c$ and the polar $(X - c)^\circ$.
+
+This is the polarity of L50--L52 (``a superscript $\circ$ denotes the corresponding quantity for
+the polar'').
+\bpsource{kalai\_d5\_reduced.tex:L50--L52}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Face count of the polar]
+\label{lib:polar-face-count}
+\leanok
+\lean{KalaiD5.faceCount_polar_eq, KalaiD5.faceCount_polar, KalaiD5.faceCount_polar_sub}
+\uses{lib:polar-face-equiv}
+Let $E$ be finite-dimensional. If $X$ is a polytope with core point $0$, then
+$\sface(X^\circ) = \sface(X)$; in particular this holds for a full-dimensional polytope centrally
+symmetric about $0$. If $X$ is a polytope with core point $c$, then $\sface((X - c)^\circ) =
+\sface(X)$.
+
+Used for the free-sum count (L33) and for the polar of $P$ (L50--L52).
+\bpsource{kalai\_d5\_reduced.tex:L33, L50--L52}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Flag numbers of the polar]
+\label{lib:polar-flags}
+\leanok
+\lean{KalaiD5.natCard_flag_pair_polar, KalaiD5.natCard_flag_triple_polar,
+  KalaiD5.natCard_flag_pair_polar_sub, KalaiD5.natCard_flag_triple_polar_sub}
+\uses{lib:polar-face-equiv}
+Let $E$ be finite-dimensional, $d = \dim E$, $X$ a polytope with core point $0$, and
+$a + a' = b + b' = d + 1$. The number of flags $G_1 \subseteq G_2$ of $X^\circ$ with ranks
+$(a, b)$ equals the number of flags of $X$ with ranks $(b', a')$. For triples, with also
+$e + e' = d + 1$, flags of $X^\circ$ of ranks $(a, b, e)$ correspond to flags of $X$ of ranks
+$(e', b', a')$. Both statements hold for a general core point $c$ with $(X - c)^\circ$ in place
+of $X^\circ$.
+
+\noindent\emph{Relation to the manuscript.} In the manuscript's indexing by dimension
+($i = \operatorname{rk} - 1$), for $d = 5$ this is $f_{ij}(P^\circ) = f_{4-j,4-i}(P)$, e.g.\
+$f_{04}(P^\circ) = f_{04}(P)$ and $f_{03}(P^\circ) = f_{14}(P)$, used in ``Dually $2U^\circ = \dots$''
+(L106) and the dual statements at L133--L136.
+\bpsource{kalai\_d5\_reduced.tex:L50--L52, L105--L110}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[The face-count ledger]
+\label{lib:ledger}
+\leanok
+\lean{KalaiD5.PolytopeSet.faceCount_eq_ledger, KalaiD5.PolytopeSet.excess_eq_ledger,
+  KalaiD5.CentralAt.excess_eq_deficit}
+\uses{lib:face-count-dim, lib:polar-face-equiv, lib:antipodal-even}
+Let $E$ be finite-dimensional with $\dim E = 5$, $P$ a polytope with core point $c$, and
+$Q = (P - c)^\circ$. Put $x = 2 f_1(P) - 5 f_0(P)$, $y = 2 f_1(Q) - 5 f_0(Q)$, $N = f_0(P) + f_4(P)$
+and $\varepsilon = x + y$. Then $\sface(P) = 3 + 5N + \varepsilon$, and
+$\varepsilon = 2(f_1 + f_3) - 5N = 2 f_2 - 3N - 4$ (face numbers of $P$). If moreover $P$ is
+full-dimensional and centrally symmetric about $0$ (and $c = 0$), then $4 \mid 243 - \sface(P)$
+and $\varepsilon = 240 - 5N - 4q$ with $q = (243 - \sface(P))/4$.
+
+\noindent\emph{Relation to the manuscript.} The library's excess $\varepsilon$ is not the
+manuscript's $E = f_1 + f_3$ (L42): $\varepsilon = 2E - 5N$. With this relation the ledger is the
+manuscript's $\sface(P) = 2E + 3$ and $f_2 = E - N + 2$ (L42--L43), and the polar face count of L68
+and L50--L52 enters through $y$.
+\bpsource{kalai\_d5\_reduced.tex:L41--L43, L50--L52}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\section{Rigidity and stresses}
+
+\begin{definition}[Frameworks, stresses, triangulated two-skeleton, toric $g_2$]
+\label{lib:rigidity-defs}
+\leanok
+\lean{KalaiD5.barRow, KalaiD5.equilibriumMap, KalaiD5.stressSpace, KalaiD5.rowspace,
+  KalaiD5.eqLoads, KalaiD5.ApexChoice, KalaiD5.ApexChoice.restrict, KalaiD5.ApexChoice.nonempty,
+  KalaiD5.twoSkeleton, KalaiD5.toricG2, KalaiD5.toricTau}
+\uses{lib:basic-defs}
+A bar is an unordered pair $\{x, y\}$ of points of $E$; its row is the load $x \mapsto x - y$,
+$y \mapsto y - x$. For a set $B$ of bars, the stress space $S(B)$ is the kernel of
+$\omega \mapsto \sum_{e \in B} \omega_e \rho_e$ on finitely supported weights $\omega$, and
+$\mathrm{Row}(B)$ is the span of the rows. $\mathrm{Eq}(X)$ is the space of equilibrium loads on
+$X$ (supported on $X$, valued in the vector span of $X$, with zero total force and zero moment).
+An apex choice on a polytope $P$ picks a vertex $\operatorname{apex}(C)$ of every two-face $C$
+(one exists for every polytope); the triangulated two-skeleton $B_P$ consists of the edges of $P$
+and the fan diagonals $\{\operatorname{apex}(C), y\}$ for vertices $y$ of $C$ not adjacent to the
+apex. For $R \subseteq E$ with $d = \dim R$,
+\[
+  g_2^{\mathrm{tor}}(R) = f_1(R) + \sum_C (|V(C)| - 3) - d\, f_0(R) + \tbinom{d+1}{2} \in \mathbb{Z},
+  \qquad \tau(R) = g_2^{\mathrm{tor}}(R) - 5,
+\]
+the sum over the faces $C$ of rank $3$.
+
+\noindent\emph{Relation to the manuscript.} The manuscript's $D(Q) = f_{02}(Q) - 3 f_2(Q)$ (L52--L53)
+is $\sum_C (|V(C)| - 3) = |B_Q| - f_1(Q)$ (node~\ref{lib:bar-count}). So for a four-polytope $F$,
+$g_2^{\mathrm{tor}}(F) = f_1 + D(F) - (4 f_0 - 10)$, the manuscript's stress count (L71); and for
+the five-polytope $P$, $\tau(P) = f_1 + D(P) - 5 f_0 + 10$, the manuscript's $2a$ (L128). The
+manuscript triangulates two-faces arbitrarily; the library uses fan triangulations from an apex
+choice, which is one admissible choice.
+\bpsource{kalai\_d5\_reduced.tex:L52--L53, L69--L71, L115--L118}
+\end{definition}
+
+\begin{theorem}[Bar count]
+\label{lib:bar-count}
+\leanok
+\lean{KalaiD5.PolytopeSet.ncard_twoSkeleton}
+\uses{lib:rigidity-defs}
+For every polytope $P$ and every apex choice, $|B_P| = f_1(P) + \sum_C (|V(C)| - 3)$, the sum over
+the two-faces $C$ of $P$.
+
+This is ``$D(Q)$ counts the diagonals added in triangulating the two-faces \dots{} each $k$-gon
+needs $k - 3$'' (L52--L53).
+\bpsource{kalai\_d5\_reduced.tex:L52--L53, L116}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Whiteley's rigidity theorem]
+\label{lib:whiteley}
+\leanok
+\lean{KalaiD5.whiteley_rigidity}
+\uses{lib:rigidity-defs, lib:low-dim-stress}
+Let $R \subseteq E$ be a polytope with $\dim R = d \ge 3$ and $a$ an apex choice on $R$. Then
+$\mathrm{Row}(B_R) = \mathrm{Eq}(V(R))$: the triangulated two-skeleton is infinitesimally rigid.
+
+This is the rigidity theorem cited as [SWZ, Theorem~2.3] at L70 and used at L117.
+\bpsource{kalai\_d5\_reduced.tex:L69--L71, L115--L117}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Stress dimension equals toric $g_2$]
+\label{lib:stress-dimension}
+\leanok
+\lean{KalaiD5.PolytopeSet.toricG2_le_finrank_stressSpace,
+  KalaiD5.PolytopeSet.finrank_stressSpace_twoSkeleton, KalaiD5.PolytopeSet.toricG2_nonneg}
+\uses{lib:whiteley, lib:bar-count}
+Let $R$ be a polytope and $a$ an apex choice. Then $g_2^{\mathrm{tor}}(R) \le \dim S(B_R)$, with
+no dimension hypothesis. If $\dim R \ge 3$, then $\dim S(B_R) = g_2^{\mathrm{tor}}(R)$, and hence
+$g_2^{\mathrm{tor}}(R) \ge 0$.
+
+For a four-polytope $F$ this is ``the triangulated graph has stress dimension
+$f_1 + D(F) - (4f_0 - 10) = g \ge 0$'' (L70--L71), with $g = g_2^{\mathrm{tor}}(F)$ by
+node~\ref{lib:local-g}.
+\bpsource{kalai\_d5\_reduced.tex:L69--L71}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Low-dimensional polytopes carry no stress]
+\label{lib:low-dim-stress}
+\leanok
+\lean{KalaiD5.dehn_alexandrov, KalaiD5.PolytopeSet.stressSpace_twoSkeleton_of_finrank_le_three,
+  KalaiD5.Face.stressSpace_twoSkeleton_restrict_of_rank_le_four,
+  KalaiD5.PolytopeSet.toricG2_eq_zero_of_finrank_eq_three}
+\uses{lib:rigidity-defs}
+Let $X$ be a polytope with $\dim X \le 3$. For every apex choice $a$, $S(B_X) = 0$ (for
+$\dim X = 3$ this is Dehn's theorem in the Alexandrov form). For a polytope $R$, an apex choice
+$a$ on $R$ and a face $K$ of $R$ with $\operatorname{rk} K \le 4$, the two-skeleton of $K$ with the
+induced apex choice carries no stress. If $\dim X = 3$ then $g_2^{\mathrm{tor}}(X) = 0$.
+
+This is ``both stress-free (a triangulated three-face $R$ is rigid with $3f_0(R) - 6$ edges)''
+(L120--L121).
+\bpsource{kalai\_d5\_reduced.tex:L119--L121}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\section{The antipodal stress sector}
+
+\begin{definition}[Antipodal frameworks and the negative sector]
+\label{lib:antipodal-defs}
+\leanok
+\lean{KalaiD5.IsAntipodal, KalaiD5.oddWeights, KalaiD5.negStressSpace, KalaiD5.ApexChoice.IsAntipodal,
+  KalaiD5.ApexChoice.exists_isAntipodal, KalaiD5.ApexChoice.IsAntipodal.isAntipodal_twoSkeleton}
+\uses{lib:rigidity-defs}
+A set of bars $B$ is antipodal if $-e \in B$ and $-e \ne e$ for every $e \in B$. The negative
+stress sector is $S^-(B) = \{\omega \in S(B) : \omega_{-e} = -\omega_e \text{ whenever }
+e, -e \in B\}$. An apex choice on $P$ is antipodal if $\operatorname{apex}(-C) =
+-\operatorname{apex}(C)$ for every two-face $C$. If $P$ is a polytope centrally symmetric about $0$
+with $\dim P \ge 3$, an antipodal apex choice exists, and for it $B_P$ is antipodal.
+
+\noindent\emph{Relation to the manuscript.} ``Triangulate opposite two-faces antipodally'' (L115) is
+an antipodal apex choice, and the manuscript's ``row dependencies (antisymmetric stresses)'' of the
+system of paired equations (L115--L118) are the elements of $S^-(B_P)$: a dependency $\lambda$
+among the equations of edge pairs is the stress with $\omega_e = \lambda_{\{e,-e\}}$ and
+$\omega_{-e} = -\lambda_{\{e,-e\}}$. So the manuscript's $a$ is $\dim S^-(B_P)$.
+\bpsource{kalai\_d5\_reduced.tex:L115--L118}
+\end{definition}
+
+\begin{theorem}[Dimension of the negative sector]
+\label{lib:neg-sector}
+\leanok
+\lean{KalaiD5.PolytopeSet.toricG2_eq_two_mul_finrank_negStressSpace,
+  KalaiD5.PolytopeSet.toricTau_eq_two_mul_finrank_negStressSpace}
+\uses{lib:antipodal-defs, lib:whiteley, lib:bar-count}
+Let $P$ be a polytope centrally symmetric about $0$ and $a$ an antipodal apex choice. If
+$d = \dim P \ge 3$, then $g_2^{\mathrm{tor}}(P) = 2 \dim S^-(B_P) + \binom{d}{2} - d$. If $\dim P = 5$,
+then $\tau(P) = 2 \dim S^-(B_P)$.
+
+\noindent\emph{Relation to the manuscript.} With $a = \dim S^-(B_P)$ and
+$\tau(P) = f_1 + D(P) - 5 f_0 + 10$ (node~\ref{lib:rigidity-defs}), the second statement is the
+first identity of the manuscript's (eq:balance), $2a = f_1 + D(P) - 5 f_0 + 10$ (L116--L118, L127--L128). The
+manuscript obtains it from ``$(f_1 + D(P))/2$ equations in $5f_0/2$ variables'' with a
+translation kernel; the library proves the same number through the even/odd splitting of
+$S(B_P)$ and the even equilibrium loads.
+\bpsource{kalai\_d5\_reduced.tex:L115--L118, L124--L128}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Facet stresses inject into the negative sector]
+\label{lib:facet-stress}
+\leanok
+\lean{KalaiD5.PolytopeSet.finrank_stressSpace_le_finrank_negStressSpace,
+  KalaiD5.PolytopeSet.disjoint_map_signedExt_stressSpace,
+  KalaiD5.PolytopeSet.finrank_stressSpace_add_finrank_stressSpace_le,
+  KalaiD5.PolytopeSet.toricG2_add_toricG2_le,
+  KalaiD5.PolytopeSet.two_mul_toricG2_add_toricG2_le_toricTau}
+\uses{lib:antipodal-defs, lib:neg-sector, lib:low-dim-stress, lib:stress-dimension}
+Let $P$ be a polytope centrally symmetric about $0$ with $\dim P \ge 3$, and $a$ an antipodal
+apex choice. (1) For every face $F \ne P$, $\dim S(B_F) \le \dim S^-(B_P)$ (with the induced apex
+choice on $F$); the map is the signed extension $\omega \mapsto (\omega \text{ on } B_F,\ -\omega
+\text{ on } B_{-F})$. (2) If moreover $\dim P \le 5$ and $F, G$ are facets with $G \ne F$ and
+$G \ne -F$, then the images of $S(B_F)$ and $S(B_G)$ meet only in $0$, so
+$\dim S(B_F) + \dim S(B_G) \le \dim S^-(B_P)$ and $g_2^{\mathrm{tor}}(F) + g_2^{\mathrm{tor}}(G) \le
+\dim S^-(B_P)$. (3) If $\dim P = 5$, then $2(g_2^{\mathrm{tor}}(F) + g_2^{\mathrm{tor}}(G)) \le
+\tau(P)$ for such $F, G$.
+
+This is ``Each facet stress extends by its negative on the opposite facet. The spaces for distinct
+pairs meet trivially. \dots{} Hence $a \ge g(F)$ and $a \ge \min(2, G)$'' (L118--L122).
+
+\noindent\emph{Relation to the manuscript.} The library proves that the images for two distinct
+pairs meet trivially (pairwise), not that the images for all pairs are independent. Pairwise is
+what $a \ge \min(2, G)$ needs: if $G \ge 2$, either one facet has $g \ge 2$, and (1) gives
+$a \ge 2$, or two facets in distinct pairs have $g \ge 1$, and (2) gives $a \ge 2$.
+\bpsource{kalai\_d5\_reduced.tex:L118--L122}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Several facet pairs]
+\label{lib:sum-toricG2}
+\leanok
+\lean{KalaiD5.PolytopeSet.two_mul_sum_toricG2_le}
+\uses{lib:facet-stress}
+Let $P$ be a polytope centrally symmetric about $0$ with $3 \le \dim P \le 5$, $a$ an antipodal
+apex choice, $A = \dim S^-(B_P)$, $k \ge 2$, and $F_1, \dots, F_k$ facets with $F_j \ne F_i$ and
+$F_j \ne -F_i$ for $i \ne j$. If $A$ is even, then $2 \sum_i g_2^{\mathrm{tor}}(F_i) \le k A$; if
+$A$ is odd, then $2 \sum_i g_2^{\mathrm{tor}}(F_i) \le kA - k + 2$.
+
+Available for bounds on $G = \sum_P g$ by $a$ in the manuscript's (eq:balance) and
+(eq:budgets) (L127--L128, L135--L136).
+
+\noindent\emph{Relation to the manuscript.} This is a consequence of the pairwise bound of
+node~\ref{lib:facet-stress}; the manuscript only states $a \ge \min(2, G)$.
+\bpsource{kalai\_d5\_reduced.tex:L118--L122, L127--L128}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\section{Local signature of four-polytopes}
+
+\begin{definition}[Local signature]
+\label{lib:local-defs}
+\leanok
+\lean{KalaiD5.charge, KalaiD5.vertexSurplus, KalaiD5.facetSurplus, KalaiD5.flagDefect,
+  KalaiD5.twoFaceExcess, KalaiD5.toricG2_eq_twoFaceExcess, KalaiD5.degreeExcess}
+\uses{lib:rigidity-defs}
+For any $X \subseteq E$ (intended: a polytope of dimension four), in $\mathbb{Z}$:
+$\mathrm{charge}(X) = f_1 - 2 f_0$; $v(X) = f_0 - 5$; $e(X) = f_3 - 5$;
+$z(X) = f_{03} - 2 f_0 - f_1$; $\Delta_2(X) = \sum_C (|V(C)| - 3)$ over the faces $C$ of rank $3$;
+and, for a point $w$, $\alpha_w = \deg w - 4$, where $\deg w$ is the number of edges through $w$.
+Definitionally $g_2^{\mathrm{tor}}(X) = f_1 + \Delta_2(X) - d f_0 + \binom{d+1}{2}$ with
+$d = \dim X$.
+
+\noindent\emph{Relation to the manuscript.} $u(F) = \mathrm{charge}(F)$ exactly (L47);
+$D(F) = \Delta_2(F)$ (L52--L53); $z(F) = f_{03} - 4f_0 - u = f_{03} - 2f_0 - f_1$ is the
+manuscript's formula for $D(F^\circ)$ (L60), and the library proves $z(X) = \Delta_2(X^\circ)$ for $X$
+full-dimensional in a four-dimensional space only (node~\ref{lib:local-polar}, which explains what
+is missing for a facet of $P$); $\deg_F(x) - 4 =
+\alpha_x$ (L66).
+\bpsource{kalai\_d5\_reduced.tex:L45--L53, L57--L63}
+\end{definition}
+
+\begin{theorem}[The manuscript's $g$ is toric $g_2$]
+\label{lib:local-g}
+\leanok
+\lean{KalaiD5.PolytopeSet.toricG2_eq_flag_of_finrank_eq_four,
+  KalaiD5.PolytopeSet.toricG2_eq_of_finrank_eq_four,
+  KalaiD5.PolytopeSet.twoFaceExcess_eq_of_finrank_eq_four}
+\uses{lib:local-defs, lib:vertex-figure-euler, lib:euler}
+For a polytope $X$ with $\dim X = 4$: $g_2^{\mathrm{tor}}(X) = f_{03} - 3 f_0 - 3 f_3 + 10$;
+$g_2^{\mathrm{tor}}(X) = v - 3e + z + \mathrm{charge}$; and $\Delta_2(X) = 3v - 3e + z$.
+
+\noindent\emph{Relation to the manuscript.} The first identity says $g(F) = g_2^{\mathrm{tor}}(F)$
+exactly, for the manuscript's $g(F) = f_{03} - 3f_0 - 3f_3 + 10$ (L47). Eliminating $z$ between the
+last two gives $D(F) = 2 f_0 - 10 + g - u$ (L67--L68).
+\bpsource{kalai\_d5\_reduced.tex:L45--L48, L66--L71}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Polarity of the local signature]
+\label{lib:local-polar}
+\leanok
+\lean{KalaiD5.PolytopeSet.vertexSurplus_polar_sub, KalaiD5.PolytopeSet.facetSurplus_polar_sub,
+  KalaiD5.PolytopeSet.charge_polar_sub, KalaiD5.PolytopeSet.flagDefect_polar_sub,
+  KalaiD5.PolytopeSet.toricG2_polar_sub, KalaiD5.PolytopeSet.flagDefect_eq_twoFaceExcess_polar_sub,
+  KalaiD5.PolytopeSet.exists_polar_signature}
+\uses{lib:local-g, lib:polar-face-equiv, lib:polar-flags}
+Let $E$ be finite-dimensional with $\dim E = 4$, $X$ a polytope with core point $c$, and
+$X^\circ = (X - c)^\circ$. Then $v(X^\circ) = e(X)$, $e(X^\circ) = v(X)$,
+$\mathrm{charge}(X^\circ) = \mathrm{charge}(X) + v(X) - e(X)$, $z(X^\circ) = z(X) + 3(v(X) - e(X))$,
+$g_2^{\mathrm{tor}}(X^\circ) = g_2^{\mathrm{tor}}(X)$, and $z(X) = \Delta_2(X^\circ)$. Intrinsic
+form: for a polytope $X$ of dimension four in an arbitrary space there exists a polytope $Y$ of
+dimension four with $f_0(Y) = f_3(X)$, $v(Y) = e(X)$, $e(Y) = v(X)$,
+$\mathrm{charge}(Y) = \mathrm{charge}(X) + v(X) - e(X)$, $z(Y) = z(X) + 3(v(X) - e(X))$ and
+$g_2^{\mathrm{tor}}(Y) = g_2^{\mathrm{tor}}(X)$.
+
+This is ``Polarity gives $g = g^\circ$'' (L66) and ``Polarizing with $u^\circ - u = f_0 - f_3$''
+(L68); for $X$ full-dimensional in a four-dimensional space it gives $D(X^\circ) = z(X)$.
+
+\noindent\emph{Relation to the manuscript.} The manuscript takes the polar of a facet $F$ of $P$
+``in the affine hull about an interior point'' (L51--L52). The core-point statements need $X$
+full-dimensional in a space $E$ with $\dim E = 4$; a facet $F$ of a five-polytope lives in a
+five-dimensional space, so they do not apply to it directly. The intrinsic form does apply, but it
+is a bare existential: it gives only the listed equalities for some polytope $Y$. It does
+\emph{not} say that $Y$ is a polar of $F$, and it does \emph{not} give $\Delta_2(Y) = z(F)$
+(\texttt{twoFaceExcess} does not occur in it). Hence $D(F^\circ) = z(F)$ for a facet $F$ of $P$ is
+not available from this node: it needs either a transport of $F$ into its affine hull (an affine
+equivalence onto a four-dimensional space, compatible with faces and with the polar about an
+interior point) followed by \texttt{flagDefect\_eq\_twoFaceExcess\_polar\_sub}, which no library
+declaration states, or the use of $z(F) = f_{03} - 2f_0 - f_1$ directly as the manuscript's formula
+for $D(F^\circ)$ (L60). That $D(F^\circ) = z(F)$ for every intrinsic polar of $F$ is now
+node~\ref{lib:intrinsic-polar-signature}~(7).
+\bpsource{kalai\_d5\_reduced.tex:L50--L52, L58--L60, L66--L68}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{definition}[The intrinsic polar]
+\label{lib:intrinsic-polar}
+\leanok
+\lean{KalaiD5.IsIntrinsicPolar, KalaiD5.PolytopeSet.exists_isIntrinsicPolar,
+  KalaiD5.PolytopeSet.isIntrinsicPolar_polar, KalaiD5.IsIntrinsicPolar.finiteDimensional,
+  KalaiD5.IsIntrinsicPolar.finrank_eq, KalaiD5.IsIntrinsicPolar.combEquiv,
+  KalaiD5.IsIntrinsicPolar.sub, KalaiD5.IsIntrinsicPolar.exists_antiIso,
+  KalaiD5.IsIntrinsicPolar.natCard_rank_eq}
+\uses{lib:local-polar, lib:polar-face-equiv}
+Let $X$ be a subset of a real vector space $E$ and $Y$ a subset of a real vector space $V$. Then
+$Y$ is an \emph{intrinsic polar} of $X$ if $Y$ is a polytope, $0$ is a core point of $Y$
+(every $\ell \in V$ has $t\ell \in Y$ for some $t > 0$), and $X$ is combinatorially equivalent to
+the polar $Y^\circ \subseteq V^*$. For a polytope $X$ with $n = \dim X$:
+\begin{enumerate}
+\item if $n = 4$, $X$ has an intrinsic polar in $(\operatorname{vectorSpan} X)^*$;
+\item if $E$ is finite-dimensional and $0$ is a core point of $X$, then $X^\circ$ is an intrinsic
+  polar of $X$;
+\item if $Y$ is an intrinsic polar of $X$, then $V$ is finite-dimensional and
+  $\dim V = \dim Y = n$;
+\item any two intrinsic polars of $X$ (in possibly different spaces) are combinatorially
+  equivalent;
+\item if $Y$ is an intrinsic polar of $X$ and $c$ is a core point of $Y$, then $Y - c$ is an
+  intrinsic polar of $X$;
+\item if $Y$ is an intrinsic polar of $X$, there is an inclusion-reversing bijection
+  $D$ from the faces of $X$ onto the faces of $Y$ with $\operatorname{rk} G + \operatorname{rk} D(G)
+  = n + 1$ for every face $G$, such that for $j + k = n + 1$ the faces of $D(G)$ of rank $k$ are as
+  many as the faces of $X$ of rank $j$ containing $G$, and the faces of $Y$ of rank $k$ containing
+  $D(G)$ are as many as the faces of $G$ of rank $j$;
+\item consequently, for $j + k = n + 1$, $Y$ has as many faces of rank $k$ as $X$ has faces of
+  rank $j$, i.e.\ $f_{k-1}(Y) = f_{j-1}(X)$.
+\end{enumerate}
+Ranks are those of the library: $\operatorname{rk}\emptyset = 0$ and
+$\operatorname{rk} G = \dim G + 1$.
+
+This node is
+the reading of $F^\circ$ used in the manuscript's notation (node \texttt{def:notation}): ``the polar, taken in the affine hull about an
+interior point'' of a facet $F$ is any intrinsic polar of $F$, which exists by (1) and is unique up
+to combinatorial type by (4); for $P$ centred at $0$, (2) identifies $P^\circ$ with the library's
+polar.
+\bpsource{kalai\_d5\_reduced.tex:L50--L52}
+\end{definition}
+
+\begin{theorem}[Signature of an intrinsic polar in dimension four]
+\label{lib:intrinsic-polar-signature}
+\leanok
+\lean{KalaiD5.IsIntrinsicPolar.natCard_flag_pair_eq, KalaiD5.IsIntrinsicPolar.vertexSurplus_eq,
+  KalaiD5.IsIntrinsicPolar.facetSurplus_eq, KalaiD5.IsIntrinsicPolar.charge_eq,
+  KalaiD5.IsIntrinsicPolar.flagDefect_eq, KalaiD5.IsIntrinsicPolar.toricG2_eq,
+  KalaiD5.IsIntrinsicPolar.twoFaceExcess_eq_flagDefect, KalaiD5.CombEquiv.natCard_flag_pair_eq,
+  KalaiD5.CombEquiv.flagDefect_eq, KalaiD5.CombEquiv.vertexSurplus_eq,
+  KalaiD5.CombEquiv.facetSurplus_eq, KalaiD5.CombEquiv.charge_eq}
+\uses{lib:intrinsic-polar, lib:local-polar, lib:local-g}
+Let $X$ be a polytope with $n = \dim X$ and $Y$ an intrinsic polar of $X$.
+\begin{enumerate}
+\item If $a + a' = b + b' = n + 1$, the flag pairs $G_1 \subseteq G_2$ of $Y$ with
+  $(\operatorname{rk} G_1, \operatorname{rk} G_2) = (a, b)$ are as many as the flag pairs of $X$
+  with ranks $(b', a')$.
+\end{enumerate}
+If moreover $n = 4$, then, in $\mathbb{Z}$:
+\begin{enumerate}
+\item[(2)] $v(Y) = e(X)$;
+\item[(3)] $e(Y) = v(X)$;
+\item[(4)] $\mathrm{charge}(Y) = \mathrm{charge}(X) + v(X) - e(X)$;
+\item[(5)] $z(Y) = z(X) + 3(v(X) - e(X))$;
+\item[(6)] $g_2^{\mathrm{tor}}(Y) = g_2^{\mathrm{tor}}(X)$;
+\item[(7)] $\Delta_2(Y) = z(X)$.
+\end{enumerate}
+The \texttt{CombEquiv} names in the \texttt{\textbackslash lean} list state that combinatorially
+equivalent polytopes have the same flag-pair counts, $z$, $v$, $e$ and charge.
+
+\begin{proof}
+(1): $X$ is combinatorially equivalent to $Y^\circ$, and $\dim V = n$ by
+node~\ref{lib:intrinsic-polar} (3); flag pairs of $Y^\circ$ of ranks $(b', a')$ correspond to flag
+pairs of $Y$ of ranks $(a, b)$ by node~\ref{lib:polar-flags}, and the flag-pair counts of $X$ and
+$Y^\circ$ agree by combinatorial equivalence. For $n = 4$, $\dim Y = 4$ by
+node~\ref{lib:intrinsic-polar} (3), and $f_{k-1}(Y) = f_{4-k}(X)$ by node~\ref{lib:intrinsic-polar}
+(7). This gives (2) and (3) at once. With Euler's relation $f_0 - f_1 + f_2 - f_3 = 0$ for $X$, the
+counts $f_1(Y) = f_3(X)$ and $f_2(Y) = f_2(X)$ give (4), and (1) with $(a, b) = (1, 4)$ gives (5)
+since $z = f_{03} - 2f_0 - f_1$. Then (6) follows from $g_2^{\mathrm{tor}} = v - 3e + z + \mathrm{charge}$
+for $X$ and for $Y$ (node~\ref{lib:local-g}) and (2)--(5), and (7) from
+$\Delta_2 = 3v - 3e + z$ for $Y$ and (2)--(5).
+\end{proof}
+
+This is $g^\circ = g$ (L58, L66), $u^\circ - u = f_0 - f_3$ (L68), and $D(F^\circ) = f_{03} - 4f_0 - u
+= z(F)$ (L60) for the polar $F^\circ$ of a four-dimensional $F$, with $F^\circ$ read as any intrinsic
+polar (node~\ref{lib:intrinsic-polar}); no core point or ambient dimension is assumed, so it applies
+to a facet of a five-polytope.
+\bpsource{kalai\_d5\_reduced.tex:L58--L60, L66--L68}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Nonnegativity and the simplicity criterion]
+\label{lib:local-nonneg}
+\leanok
+\lean{KalaiD5.PolytopeSet.charge_nonneg_of_finrank_eq_four, KalaiD5.PolytopeSet.two_mul_natCard_eq_iff,
+  KalaiD5.PolytopeSet.flagDefect_nonneg, KalaiD5.PolytopeSet.twoFaceExcess_nonneg}
+\uses{lib:local-defs, lib:stress-dimension}
+For a polytope $X$ with $\dim X = 4$: $\mathrm{charge}(X) \ge 0$ and $z(X) \ge 0$. For every
+polytope $X$: $\Delta_2(X) \ge 0$, and $2 f_1(X) = (\dim X)\, f_0(X)$ iff every vertex lies in
+exactly $\dim X$ edges.
+
+\noindent\emph{Relation to the manuscript.} For $\dim X = 4$, $2f_1 = 4 f_0$ is $\mathrm{charge}(X)
+= 0$, so the criterion is ``$u = 0$ exactly for simple $F$'' (L58, L66), with simple meaning every
+vertex has degree four. Together with node~\ref{lib:stress-dimension} this gives $g \ge 0$ and
+$u \ge 0$ of the manuscript's Lemma lem:local (L58).
+\bpsource{kalai\_d5\_reduced.tex:L58, L66}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Quadratic bounds]
+\label{lib:local-quadratic}
+\leanok
+\lean{KalaiD5.PolytopeSet.four_mul_twoFaceExcess_add_le,
+  KalaiD5.PolytopeSet.four_mul_toricG2_le_of_finrank_eq_four}
+\uses{lib:local-defs, lib:local-g}
+For every polytope $X$: $4 \Delta_2(X) + 2 f_1(X) \le f_0(X)(f_0(X) - 1)$. For a polytope $X$ with
+$\dim X = 4$: $4 g_2^{\mathrm{tor}}(X) \le 2\,\mathrm{charge}(X) + v^2 - 3v$ with $v = f_0 - 5$.
+
+\noindent\emph{Relation to the manuscript.} The first bound is $f_1 + 2D(F) \le \binom{f_0}{2}$
+(L71--L72) multiplied by $2$. Since $v^2 - 3v = (f_0 - 5)(f_0 - 8)$, the second is
+$2g - u \le \tfrac12 (f_0 - 5)(f_0 - 8)$ of the manuscript's (eq:local-stress) (L60) multiplied by $2$.
+\bpsource{kalai\_d5\_reduced.tex:L60, L71--L72}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Ridge moments: $D(F^\circ) \le 3u$]
+\label{lib:local-ridge}
+\leanok
+\lean{KalaiD5.PolytopeSet.ridgeMoment_eq_of_finrank_eq_three,
+  KalaiD5.PolytopeSet.ridgeMoment_nonneg_of_finrank_eq_three,
+  KalaiD5.PolytopeSet.finsum_ridgeMoment_ridges, KalaiD5.PolytopeSet.flagDefect_le_three_mul_charge,
+  KalaiD5.PolytopeSet.finsum_excess_twoFaces_le_of_finrank_eq_four,
+  KalaiD5.PolytopeSet.toricG2_le_of_finrank_eq_four}
+\uses{lib:local-defs, lib:local-g, lib:euler, lib:vertex-figure-euler, lib:flag-sums}
+For a polytope $Y$ with $\dim Y = 3$: $2(f_2(Y) - 4) - (f_0(Y) - 4) = 2 f_1(Y) - 3 f_0(Y) \ge 0$.
+For a polytope $X$ with $\dim X = 4$: $\sum_R \bigl(2(f_2(R) - 4) - (f_0(R) - 4)\bigr) =
+3\,\mathrm{charge}(X) - z(X)$, the sum over the faces $R$ of $X$ of rank $4$ (the facets of $X$);
+hence $z(X) \le 3\,\mathrm{charge}(X)$. Moreover, for a polytope $X$ with $\dim X = 4$:
+$\Delta_2(X) \le 3(f_1 - f_0 - f_3)$ and $g_2^{\mathrm{tor}}(X) \le 4 f_1 - 7 f_0 - 3 f_3 + 10$.
+
+This is $D(F^\circ) \le 3u$ (L60) and ``$3u - D(F^\circ) = 2f_{13} - 3f_{03}$ sums the degree excess
+$2f_1(R) - 3f_0(R)$ over facets $R$'' (L74--L75), reading $D(F^\circ)$ as $z(F)$
+(node~\ref{lib:local-polar}).
+
+\noindent\emph{Second route.} With $v = f_0 - 5$, $e = f_3 - 5$ and $u = \mathrm{charge}$, the bound
+$g_2^{\mathrm{tor}} \le 4f_1 - 7f_0 - 3f_3 + 10$ reads $3e + g \le v + 4u$ (its docstring). Since
+$z = f_{03} - 2f_0 - f_1$ and $g = f_{03} - 3f_0 - 3f_3 + 10$ (node~\ref{lib:local-g}),
+$z = 3f_3 - 10 - (f_0 + u - g)$ (the manuscript's form at L60), and
+$3f_3 - 10 - f_0 - u + g = 3e - v - u + g$. So $z \le 3u$ is equivalent to $3e + g \le v + 4u$: the
+LocalCharge bound is a second proof of the same inequality, by
+$\Delta_2(X) \le 3(f_1 - f_0 - f_3)$ instead of the ridge moments.
+
+\noindent\emph{Relation to the manuscript.} The manuscript's facets $R$ of the four-polytope $F$
+are the library's faces of rank $4$ of $X$ (called ridges in the library's docstrings, since $X$ is
+a facet of $P$).
+\bpsource{kalai\_d5\_reduced.tex:L60, L74--L77}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Face intervals, vertex figures and edge figures]
+\label{lib:face-interval}
+\leanok
+\lean{KalaiD5.PolytopeSet.exists_orderIso_Icc, KalaiD5.natCard_rank_ge_orderIso_Icc,
+  KalaiD5.PolytopeSet.exists_vertexFigure_card, KalaiD5.PolytopeSet.exists_edgeFigure_card,
+  KalaiD5.PolytopeSet.natCard_twoFaces_supset_edge_add_one_le,
+  KalaiD5.PolytopeSet.natCard_polygon_edges}
+\uses{lib:basic-defs}
+Let $X$ be a polytope. (1) For faces $F \le G$ of $X$ there are a polytope $Y$ and an order
+isomorphism $\Psi$ from the interval $[F, G]$ onto the faces of $Y$ with
+$\operatorname{rk}\Psi(H) + \operatorname{rk} F = \operatorname{rk} H$. (2) For such $\Psi$ and
+$H \in [F, G]$, the faces of $Y$ of rank $k$ above $\Psi(H)$ are as many as the faces $K$ of $X$
+of rank $k + \operatorname{rk} F$ with $H \le K \le G$. (3) (Vertex figure.) If $v$ is a vertex and
+$\dim X = d + 1$, there is a polytope $Y$ of dimension $d$ whose faces of rank $k$ are as many as the
+faces of $X$ of rank $k + 1$ through $v$. (4) (Edge figure.) If $[v, w]$ is an edge and
+$\dim X = d + 2$, there is a polytope $Y$ of dimension $d$ whose faces of rank $k$ are as many as the
+faces of $X$ of rank $k + 2$ containing $[v, w]$. (5) An edge $[v, w]$ lies in at most
+$\deg v - 1$ faces of rank $3$ (two-faces). (6) A polygon has as many edges as vertices.
+
+\noindent\emph{Relation to the manuscript.} (3) and (4) are the ``vertex figures'' and ``edge
+figures'' of L66--L67, L74 and L79; (5) is the bound by the endpoint excess at L79--L80, proved in
+the vertex figure of $v$, where the edge corresponds to a vertex whose degree is the number of
+two-faces through the edge.
+\bpsource{kalai\_d5\_reduced.tex:L66--L67, L74, L79--L80}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Vertex degrees]
+\label{lib:vertex-degree}
+\leanok
+\lean{KalaiD5.PolytopeSet.finrank_le_natCard_edges_mem, KalaiD5.PolytopeSet.natCard_edges_mem_add_one_le,
+  KalaiD5.PolytopeSet.sum_natCard_edges_mem, KalaiD5.PolytopeSet.finrank_mul_ncard_le_two_mul_natCard}
+\uses{lib:basic-defs}
+Let $X$ be a polytope and $v$ a vertex; $\deg v$ is the number of faces of rank $2$ (edges)
+containing $v$. Then $\dim X \le \deg v$ and $\deg v + 1 \le f_0(X)$; $\sum_v \deg v = 2 f_1(X)$;
+hence $(\dim X)\, f_0(X) \le 2 f_1(X)$.
+
+\noindent\emph{Relation to the manuscript.} For a four-polytope these give $\deg_F(x) \ge 4$ and
+$2u = \sum_x (\deg_F(x) - 4) \ge 0$ (L58, L66); in a three-polytope with five vertices they give the
+degrees $3$ and $4$ of L82.
+\bpsource{kalai\_d5\_reduced.tex:L58, L66, L82}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Edge defects]
+\label{lib:edge-defect}
+\leanok
+\lean{KalaiD5.PolytopeSet.three_le_natCard_facets_supset_edge,
+  KalaiD5.PolytopeSet.natCard_facets_supset_edge_eq,
+  KalaiD5.PolytopeSet.natCard_facets_supset_edge_add_one_le,
+  KalaiD5.PolytopeSet.flagDefect_eq_finsum_edges,
+  KalaiD5.PolytopeSet.finsum_degree_sub_four_eq_two_mul_charge}
+\uses{lib:local-defs, lib:face-interval, lib:vertex-degree, lib:vertex-figure-euler}
+Let $X$ be a polytope with $\dim X = 4$; for an edge $[v, w]$ let $\varphi([v, w])$ be the number of
+faces of rank $4$ (facets) containing it, and $\deg v$ the number of edges through $v$. Then
+$\varphi([v, w]) \ge 3$; $\varphi([v, w])$ equals the number of faces of rank $3$ containing
+$[v, w]$; $\varphi([v, w]) + 1 \le \deg v$; $z(X) = \sum_K (\varphi(K) - 3)$ over the faces $K$ of
+rank $2$; and $\sum_w (\deg w - 4) = 2\,\mathrm{charge}(X)$ over the vertices $w$.
+
+\noindent\emph{Relation to the manuscript.} With $\delta_e = \varphi(e) - 3$ and
+$\alpha_w = \deg w - 4$: $0 \le \delta_e \le \min(\alpha_v, \alpha_w)$ is ``an edge contributes its
+degree in either endpoint figure minus three, at most the smaller endpoint excess'' (L79--L80),
+$z = \sum_e \delta_e$ is what ``contributes'' refers to (with $D(F^\circ)$ read as $z(F)$), and
+$\sum_w \alpha_w = 2u$ is L66.
+\bpsource{kalai\_d5\_reduced.tex:L66, L74, L79--L80}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Incidence labels of a four-polytope]
+\label{lib:incidence-labels}
+\leanok
+\lean{KalaiD5.facetExcess, KalaiD5.edgeDefect, KalaiD5.PolytopeSet.exists_vertexFigure_labels,
+  KalaiD5.PolytopeSet.degreeExcess_nonneg, KalaiD5.PolytopeSet.facetExcess_nonneg,
+  KalaiD5.PolytopeSet.edgeDefect_nonneg, KalaiD5.PolytopeSet.edgeDefect_le_degreeExcess,
+  KalaiD5.PolytopeSet.natCard_twoFaces_mem_eq, KalaiD5.PolytopeSet.two_mul_facetExcess_sub_degreeExcess,
+  KalaiD5.PolytopeSet.sum_degreeExcess, KalaiD5.PolytopeSet.finsum_edgeDefect,
+  KalaiD5.PolytopeSet.sum_facetExcess}
+\uses{lib:local-defs, lib:edge-defect, lib:face-interval, lib:euler}
+For $X \subseteq E$ and points $w$ and sets $K$, in $\mathbb{Z}$: $\beta_w = (\text{number of faces
+of rank } 4 \text{ containing } w) - 4$ (\texttt{facetExcess}) and $\delta_K = (\text{number of faces
+of rank } 4 \text{ containing } K) - 3$ (\texttt{edgeDefect}); with $\alpha_w$ = \texttt{degreeExcess}
+(node~\ref{lib:local-defs}). Let $X$ be a polytope with $\dim X = 4$ and $w$ a vertex. Then the
+vertex figure $Y$ at $w$ is a three-polytope with $f_0(Y) = \alpha_w + 4$, $f_1(Y)$ the number of
+two-faces of $X$ through $w$, and $f_2(Y) = \beta_w + 4$; $\alpha_w, \beta_w \ge 0$; for an edge
+$[w, w']$, $0 \le \delta_{[w, w']} \le \alpha_w$; $w$ lies in $\alpha_w + \beta_w + 6$ two-faces;
+$2\beta_w - \alpha_w = \sum_{K \ni w} \delta_K$ over the edges $K$ through $w$ (the corner identity);
+and $\sum_w \alpha_w = 2u$, $\sum_K \delta_K = z$, $\sum_w \beta_w = u + z$.
+
+\noindent\emph{Relation to the manuscript.} The corner identity is the sum over the vertices of the
+vertex figure of ``its degree in either endpoint figure minus three'' (L79): its proof identifies the
+degree in $Y$ of the vertex of an edge $K$ with the number of facets through $K$ (a private lemma,
+\texttt{exists\_vertexFigure\_edges}). It is the form in which the charge-two analysis (L81--L84) is
+carried out in node~\ref{lib:local-small-charge}.
+\bpsource{kalai\_d5\_reduced.tex:L66, L79--L84}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Three-polytopes with five vertices]
+\label{lib:five-vertex}
+\leanok
+\lean{KalaiD5.PolytopeSet.five_vertex_counts}
+\uses{lib:euler, lib:vertex-degree, lib:three-face-count}
+Let $Y$ be a polytope with $\dim Y = 3$ and five vertices. Then $(f_1(Y), f_2(Y)) \in
+\{(8, 5), (9, 6)\}$, every vertex lies in $3$ or $4$ edges, and the number $k$ of vertices of degree
+$4$ satisfies $k + 15 = 2 f_1(Y)$; so $k \in \{1, 3\}$.
+
+\noindent\emph{Relation to the manuscript.} ``Their five-vertex figures have one or three degree-four
+vertices by parity and planarity'' (L81--L82): $3 \le \deg \le f_0 - 1 = 4$, the degree sum gives
+$k = 2f_1 - 15$ (odd), $f_1 \ge 8$, and $f_1 \le 3 f_0 - 6 = 9$ from Euler's relation and the
+two-face excess (\texttt{edges\_add\_finsum\_excess\_twoFaces}).
+\bpsource{kalai\_d5\_reduced.tex:L81--L82}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Charges one and two]
+\label{lib:local-small-charge}
+\leanok
+\lean{KalaiD5.PolytopeSet.flagDefect_le_one_of_charge_eq_one,
+  KalaiD5.PolytopeSet.flagDefect_le_three_or_of_charge_eq_two}
+\uses{lib:local-defs, lib:local-ridge}
+Let $X$ be a polytope with $\dim X = 4$. If $\mathrm{charge}(X) = 1$ then $z(X) \le 1$. If
+$\mathrm{charge}(X) = 2$ then $z(X) \le 3$, or $z(X) = 6$ and exactly four vertices $w$ have
+$\alpha_w \ne 0$, each with $\alpha_w = 1$ and lying in six facets, any two of them span an edge
+lying in four facets, and every edge with an endpoint outside these four lies in exactly three
+facets.
+
+\noindent\emph{Relation to the manuscript.} Reading $D(F^\circ)$ as $z(F)$ (the manuscript's
+formula at L60; see node~\ref{lib:local-polar} for the polar itself), this is ``At $u = 1, 2$
+respectively, $D(F^\circ) \le 1$ and $D(F^\circ) \notin \{4, 5\}$'' (L62--L63) in a stronger form
+($z \le 3$ or $z = 6$ at $u = 2$), proved along L79--L84.
+\bpsource{kalai\_d5\_reduced.tex:L62--L63, L79--L84}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\section{Pyramids and polytopes with few facets}
+
+\begin{theorem}[Geometric pyramids]
+\label{lib:pyramid}
+\leanok
+\lean{KalaiD5.IsPyramid, KalaiD5.IsPyramid.isFaceOf, KalaiD5.IsPyramid.extremePoints_eq,
+  KalaiD5.IsPyramid.finrank_vectorSpan, KalaiD5.IsPyramid.exists_orderIso,
+  KalaiD5.IsPyramid.natCard_facets}
+\uses{lib:basic-defs}
+$X$ is the pyramid over a polytope $R$ with apex $a$ if $a$ is not in the affine span of $R$ and
+$X = \operatorname{conv}(R \cup \{a\})$. Then $R$ is a face of $X$, $V(X) = V(R) \cup \{a\}$,
+$\dim X = \dim R + 1$ if $R \ne \emptyset$, and $G \mapsto (G \cap R, [a \in G])$ is an order
+isomorphism from the faces of $X$ onto (faces of $R$) $\times$ Bool with
+$\operatorname{rk} G = \operatorname{rk}(G \cap R) + [a \in G]$; if $R \ne \emptyset$, $X$ has one
+more facet than $R$.
+
+Used at L98--L100 (``nonpyramid'', ``a pyramid has $g = 0$'').
+\bpsource{kalai\_d5\_reduced.tex:L98--L101}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Pyramids among four-polytopes]
+\label{lib:pyramid-local}
+\leanok
+\lean{KalaiD5.IsPyramid.toricG2_eq_zero, KalaiD5.IsPyramid.charge_eq_facetSurplus,
+  KalaiD5.PolytopeSet.natCard_facets_mem_add_one_eq_iff}
+\uses{lib:pyramid, lib:local-g}
+If $X$ is a pyramid (over some $R$ with apex $a$) and $\dim X = 4$, then $g_2^{\mathrm{tor}}(X) = 0$
+and $\mathrm{charge}(X) = f_3(X) - 5$. For a polytope $X$ and a vertex $v$, $v$ lies in all facets
+of $X$ but one iff $X$ is a pyramid with apex $v$ over some $R$.
+
+This is ``A pyramid has $g = 0$ and is simple only for a simplex'' (L100): a simple pyramid has
+charge $0$, hence $f_3 = 5$.
+\bpsource{kalai\_d5\_reduced.tex:L100--L101}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Polytopes with $d + 1$ and $d + 2$ facets]
+\label{lib:few-facets}
+\leanok
+\lean{KalaiD5.CombEquiv, KalaiD5.simplexModel, KalaiD5.pyrModel,
+  KalaiD5.PolytopeSet.combEquiv_simplexModel_of_natCard_facets,
+  KalaiD5.PolytopeSet.exists_partition_facets,
+  KalaiD5.PolytopeSet.exists_combEquiv_pyrModel_of_natCard_facets}
+\uses{lib:pyramid}
+Let $X$ be a polytope with $\dim X = d$. (1) If $X$ is nonempty with $d + 1$ facets, it is
+combinatorially equivalent to the standard $d$-simplex and is a geometric simplex. (2) If $X$ has
+$d + 2$ facets and is not a pyramid, its facets split into two classes $s$, $s^c$ of at least two
+members each such that every vertex avoids exactly two facets, one in each class, and for
+$G_1 \in s$, $G_2 \in s^c$ exactly one vertex avoids both. (3) If $X$ has $d + 2$ facets, it is
+combinatorially equivalent (face posets order-isomorphic) to the $h$-fold pyramid over
+$\Delta_p \times \Delta_q$ for some $p, q \ge 1$ and $h$ with $p + q + h = d$.
+
+\noindent\emph{Relation to the manuscript.} The manuscript argues on the polar: ``Six vertices of a
+nonpyramid $F^\circ$ have a unique affine dependence with full support. Its facets omit one vertex
+of each sign, so $F$ is a product of two simplices'' (L98--L99). The library works on the facets of
+$X$ directly; (2) is the sign split of the facets and identifies the type
+$\Delta_p \times \Delta_q$ through the incidences. Statement (3) does not itself say $h = 0$ for a
+nonpyramid, and no library declaration states it. Deriving it needs a bridge that this chapter
+does \emph{not} supply and that a later node must prove: a combinatorial equivalence
+$X \simeq \mathrm{pyrModel}\,h\,(\Delta_p \times \Delta_q)$ (an order isomorphism of face posets)
+preserves vertex--facet incidences, so if $h \ge 1$ the apex of the model gives a vertex of $X$
+lying in all facets but one, and then \texttt{natCard\_facets\_mem\_add\_one\_eq\_iff}
+(node~\ref{lib:pyramid-local}), which is stated about $X$ itself and not about the model, makes
+$X$ a pyramid. (\texttt{exists\_combEquiv\_pyrModel\_of\_natCard\_facets} gives only the existence
+of $p, q, h$ and the equivalence.) Alternatively, (2) and the vertex--facet incidences can be used
+directly; this too is not a library declaration.
+\bpsource{kalai\_d5\_reduced.tex:L98--L101}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Products of two simplices and simple four-polytopes on at most ten vertices]
+\label{lib:product-types}
+\leanok
+\lean{KalaiD5.PolytopeSet.exists_facetEquiv_of_combEquiv_simplexModel_prod,
+  KalaiD5.CombEquiv.typeD_faces, KalaiD5.CombEquiv.typeD_squares, KalaiD5.CombEquiv.typeA_faces,
+  KalaiD5.CombEquiv.typeA_ridges, KalaiD5.CombEquiv.signature_simplex,
+  KalaiD5.CombEquiv.signature_typeA, KalaiD5.CombEquiv.signature_typeD,
+  KalaiD5.PolytopeSet.combEquiv_of_charge_eq_zero, KalaiD5.PolytopeSet.toricG2_le_one_of_charge_eq_zero,
+  KalaiD5.PolytopeSet.combEquiv_typeD_of_toricG2_pos}
+\uses{lib:few-facets, lib:face-intervals, lib:local-defs, lib:local-g}
+Let $X$ be a polytope. \emph{Type $A$} means \texttt{CombEquiv X (simplexModel 3 $\times^s$ simplexModel
+1)} (tetrahedral prism $\Delta_3\times\Delta_1$), \emph{type $D$} means \texttt{CombEquiv X (simplexModel 2
+$\times^s$ simplexModel 2)} (triangle product $\Delta_2\times\Delta_2$), and the \emph{simplex type} means
+\texttt{CombEquiv X (simplexModel 4)}. A \emph{quadrilateral} is a face of rank $3$ with four vertices.
+Only the face posets are used, never an affine product structure.
+\begin{enumerate}
+\item[(1)] If $X$ is of type $\Delta_p\times\Delta_q$ with $p,q\ge1$, then $\dim X=p+q$, and there are
+  bijections $\rho$ from $\mathrm{Fin}(p+1)\sqcup\mathrm{Fin}(q+1)$ onto the faces of rank $p+q$ and
+  $\omega$ from $\mathrm{Fin}(p+1)\times\mathrm{Fin}(q+1)$ onto $V(X)$ such that $\omega(i,j)\notin\rho(k)$
+  iff $k=\mathrm{inl}\,i$ or $k=\mathrm{inr}\,j$.
+\item[(2)] Type $D$: every face of rank $\le3$ has at most four vertices, every face of rank $4$ has six,
+  there are six faces of rank $4$, and two faces of rank $\le3$ with four vertices each meet. Every face
+  of rank $4$ contains exactly three quadrilaterals; and if $R,R_1,R_2$ are faces of rank $4$ with
+  $R_1\ne R_2$, $R_1\ne R\ne R_2$, and quadrilaterals $C_1\le R,R_1$ and $C_2\le R,R_2$ exist, then
+  every vertex of $X$ lies in $R_1$ or in $R_2$.
+\item[(3)] Type $A$: there are $8,16,14,6$ faces of ranks $1,2,3,4$; every face of rank $3$ has three or
+  four vertices (eight triangles, six quadrilaterals); every triangle lies in exactly one face of rank
+  $4$ with four vertices; and a face with at least three vertices disjoint from a quadrilateral is a
+  quadrilateral. Every face of rank $4$ has four or six vertices (exactly four have six), every face of
+  rank $4$ containing a quadrilateral has six vertices, and every face of rank $4$ with six vertices
+  contains exactly three quadrilaterals.
+\item[(4)] If $\dim X=4$: the simplex type has $f_0=5$ and $u=g=0$; type $A$ has $f_0=8$ and $u=g=0$;
+  type $D$ has $f_0=9$, $u=0$ and $g=1$ (with the remaining entries of the local signature).
+\item[(5)] If $\dim X=4$, $u(X)=0$ and $f_0(X)\le10$, then $X$ is of the simplex type, of type $A$ or of
+  type $D$.
+\item[(6)] If $\dim X=4$, $u(X)=0$ and $f_0(X)\le11$, then $g(X)\le1$
+  (\texttt{PolytopeSet.toricG2\_le\_one\_of\_charge\_eq\_zero}); and if moreover $g(X)>0$, then $X$ is of
+  type $D$ with $g(X)=1$ (\texttt{PolytopeSet.combEquiv\_typeD\_of\_toricG2\_pos}).
+\end{enumerate}
+
+Used for ``tetrahedral prism'' and ``triangle product'' in Lemma~\ref{lem:four-small}(f) (L87--L103) and
+throughout the product-link argument (L315--L327).
+
+\noindent\emph{Relation to the manuscript.} The manuscript's ``$3\times3$ product grid'' (L315) is (1) with
+$p=q=2$: $\rho(\mathrm{inl}\,i)$ omits row $i$ and $\rho(\mathrm{inr}\,j)$ omits column $j$
+(Lemma~\ref{lem:product-grid}). ``In a tetrahedral prism the four vertices off a square form another
+square'' (L318) is the last clause of the first sentence of (3). ``That ridge is a triangular prism''
+(L322) is used only through ``has six vertices'', which is (2) and (3). (5) is the reuse form of
+Lemma~\ref{lem:four-small}(f) in $u=$ \texttt{charge}, $g=$ \texttt{toricG2}; (6) is its consequence for
+$g$ alone (``only simple triangle-product pairs gain one'', L336--L337), used in
+Lemma~\ref{lem:product-links}(b), (c).
+\bpsource{kalai\_d5\_reduced.tex:L87--L103, L315--L327}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\section{Antipodal pairs, facet sums and the global identity}
+
+\begin{definition}[Antipodal pairs and the factor of two]
+\label{lib:antipodal-pairs}
+\leanok
+\lean{KalaiD5.antipodalSetoid, KalaiD5.AntipodalPairs, KalaiD5.pairLift, KalaiD5.pairCharge,
+  KalaiD5.pairCharge_eq_pairLift, KalaiD5.CentralAt.finsum_eq_two_mul_finsum_pairLift,
+  KalaiD5.CentralAt.natCard_eq_two_mul_natCard_antipodalPairs,
+  KalaiD5.CentralAt.finsum_charge_eq_two_mul}
+\uses{lib:basic-defs, lib:local-defs, lib:antipodal-even}
+For any $P \subseteq E$ and $k$, two faces $G, H$ of $P$ of rank $k$ are related if $H = G$ or
+$H = -G$ (as subsets of $E$); $\mathrm{AntipodalPairs}(P, k)$ is the quotient by this equivalence
+relation (a quotient, not a choice of representatives). For $\varphi : 2^E \to \mathbb{Z}$ with
+$\varphi(-Y) = \varphi(Y)$ for all $Y$, $\mathrm{pairLift}(\varphi)$ is the induced function on
+$\mathrm{AntipodalPairs}(P, k)$, $\{G, -G\} \mapsto \varphi(G)$, and
+$\mathrm{pairCharge} = \mathrm{pairLift}(\mathrm{charge})$ (definitionally). If $P$ is a polytope
+centrally symmetric about $0$ and $1 \le k \le \dim P$, then the number of faces of rank $k$ is
+$2\,\#\mathrm{AntipodalPairs}(P, k)$, and for every such $\varphi$,
+$\sum_{\operatorname{rk} G = k} \varphi(G) = 2 \sum_{\pi \in \mathrm{AntipodalPairs}(P, k)}
+\mathrm{pairLift}(\varphi)(\pi)$; in particular this holds for $\varphi = \mathrm{charge}$ and
+$\mathrm{pairCharge}$.
+
+This is the manuscript's ``summing over one facet per antipodal pair'' (L50).
+
+\noindent\emph{Relation to the manuscript.} For a five-polytope the facets are the faces of rank
+$5$, so $U = \sum_{\pi \in \mathrm{AntipodalPairs}(P, 5)} \mathrm{pairCharge}(\pi)$ and
+$G = \sum_{\pi} \mathrm{pairLift}(g_2^{\mathrm{tor}})(\pi)$, using $u = \mathrm{charge}$ and
+$g = g_2^{\mathrm{tor}}$ on facets (nodes~\ref{lib:local-defs} and~\ref{lib:local-g}). The
+manuscript's $U^\circ, G^\circ$ are the same sums for $\mathrm{AntipodalPairs}(P^\circ, 5)$, with the
+polar about the centre $0$.
+\bpsource{kalai\_d5\_reduced.tex:L50--L52}
+\end{definition}
+
+\begin{theorem}[Facet sums of the local signature]
+\label{lib:facet-sums}
+\leanok
+\lean{KalaiD5.PolytopeSet.natCard_flag_one_four_sub_eq_finsum,
+  KalaiD5.PolytopeSet.natCard_flag_zero_three_sub_eq_finsum_polar,
+  KalaiD5.PolytopeSet.finsum_flagDefect_facets, KalaiD5.PolytopeSet.finsum_toricG2_facets,
+  KalaiD5.PolytopeSet.finsum_toricG2_facets_polar, KalaiD5.PolytopeSet.finsum_twoFaceExcess_facets,
+  KalaiD5.PolytopeSet.finsum_polygonDefect_eq_flags, KalaiD5.PolytopeSet.finsum_polygonDefect_nonneg}
+\uses{lib:flag-sums, lib:local-defs, lib:local-g, lib:polar-flags, lib:vertex-figure-euler}
+Sums $\sum_F$ run over the faces $F$ of rank $5$; for a two-face $C$ (rank $3$) let $\varphi(C)$ be
+the number of faces of rank $5$ containing $C$, and put
+$V = \sum_{\operatorname{rk} C = 3} (|V(C)| - 3)(\varphi(C) - 3)$. All in $\mathbb{Z}$.
+(1) For every polytope $P$: $f_{14} - 2 f_{04} = \sum_F \mathrm{charge}(F)$;
+$\sum_F \Delta_2(F) = 3\Delta_2(P) + V$; and $V = f_{024} - 3 f_{02} - 3 f_{24} + 9 f_2$, where
+$f_{024}$ counts the flags of ranks $(1, 3, 5)$.
+(2) If $P$ is a polytope with $\dim P = 5$: $\sum_F z(F) = 2 f_{03} - 2 f_{04} - f_{14}$ and
+$\sum_F g_2^{\mathrm{tor}}(F) = 2 f_{03} - 3 f_{04} - 6 f_3 + 10 f_4$.
+(3) If $E$ is finite-dimensional with $\dim E = 5$, $P$ is a polytope with core point $c$, and
+$Q = (P - c)^\circ$: $f_{03} - 2 f_{04} = \sum_{G} \mathrm{charge}(G)$, the sum over the faces $G$ of
+$Q$ of rank $5$; and $V \ge 0$.
+(4) If $\dim E = 5$ and $0$ is a core point of the polytope $P$: $\sum_G g_2^{\mathrm{tor}}(G) =
+2 f_{14} - 3 f_{04} - 6 f_1 + 10 f_0$, the sum over the faces $G$ of $P^\circ$ of rank $5$.
+Flag and face numbers without argument are those of $P$.
+
+Used for ``Counting edges in facets gives $2U = f_{14} - 2f_{04}$. Dually $2U^\circ = f_{03} -
+2f_{04}$'' (L105--L106), for $G = f_{03} - \tfrac32 f_{04} - 3f_3 + 5f_4$ (L125), and for ``a
+$k$-gon in $l$ facets contributes $(k-3)(l-3) \ge 0$'' (L130).
+
+\noindent\emph{Relation to the manuscript.} These sums run over \emph{all} facets; for $P$
+centrally symmetric about $0$ they are twice the manuscript's pair sums
+(node~\ref{lib:antipodal-pairs}): $\sum_F \mathrm{charge}(F) = 2U$, $\sum_F g_2^{\mathrm{tor}}(F) =
+2G$, $\sum_G g_2^{\mathrm{tor}}(G) = 2G^\circ$. So (2) is twice L125's formula for $G$, and $V$ is the
+manuscript's sum of $(k-3)(l-3)$ over $k$-gons in $l$ facets (L130). The manuscript's $D(Q) =
+f_{02}(Q) - 3f_2(Q)$ is $\Delta_2(Q)$. The ``ridge'' identity $\sum_F z(F) = \dots$ concerns $z$,
+which equals the manuscript's $D(F^\circ)$ only through its formula at L60
+(node~\ref{lib:local-polar}).
+\bpsource{kalai\_d5\_reduced.tex:L105--L110, L124--L125, L130--L133}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Pair sums of a centred centrally symmetric five-polytope]
+\label{lib:pair-sums}
+\leanok
+\lean{KalaiD5.CentralAt.flag_charge_eq_two_mul, KalaiD5.CentralAt.finsum_pairLift_flagDefect,
+  KalaiD5.CentralAt.finsum_pairLift_flagDefect_polar, KalaiD5.CentralAt.finsum_pairLift_toricG2,
+  KalaiD5.CentralAt.finsum_pairLift_toricG2_polar,
+  KalaiD5.CentralAt.two_mul_finsum_pairLift_twoFaceExcess,
+  KalaiD5.CentralAt.two_mul_finsum_pairLift_twoFaceExcess_polar}
+\uses{lib:antipodal-pairs, lib:facet-sums, lib:local-g, lib:polar-flags}
+Let $\dim E = 5$, $P$ a full-dimensional polytope centrally symmetric about $0$, $Q = P^\circ$, and
+write $\Sigma_X \varphi = \sum_{\pi \in \mathrm{AntipodalPairs}(X, 5)} \mathrm{pairLift}(\varphi)(\pi)$
+for $X \in \{P, Q\}$; put $U = \Sigma_P\,\mathrm{charge}$, $U^\circ = \Sigma_Q\,\mathrm{charge}$ (sums
+of $\mathrm{pairCharge}$), and $V$ as in node~\ref{lib:facet-sums}. Then:
+(1) $f_{14} - 2 f_{04} = 2U$ and $f_{03} - 2 f_{04} = 2U^\circ$;
+(2) $\Sigma_P z = 2U^\circ - U$ and $\Sigma_Q z = 2U - U^\circ$;
+(3) $\Sigma_P g_2^{\mathrm{tor}} = \Sigma_P v - 3\Sigma_P e + 2U^\circ$ and
+$\Sigma_Q g_2^{\mathrm{tor}} = \Sigma_Q v - 3\Sigma_Q e + 2U$;
+(4) $2\Sigma_P \Delta_2 = 3\Delta_2(P) + V$ and $2\Sigma_Q \Delta_2 = 3\Delta_2(Q) + V$ (the same $V$,
+defined from $P$).
+
+\noindent\emph{Relation to the manuscript.} (1) is exactly $2U = f_{14} - 2f_{04}$ and
+$2U^\circ = f_{03} - 2f_{04}$ (L105--L106). (2) is the middle equality of (eq:ridge-count),
+$2U^\circ = U + \sum_P D(F^\circ)$ (L107--L109), with $\sum_P D(F^\circ)$ read as $\Sigma_P z$; the
+identification $D(F^\circ) = z(F)$ for each facet is the manuscript's formula (L60) and is not a
+library theorem for facets of $P$ (node~\ref{lib:local-polar}). The last equality of
+(eq:ridge-count), $2U^\circ = 3f_3 - \tfrac12 f_{04} - 5f_4 + G$, is not a library theorem; it is
+proved for this manuscript in \texttt{KalaiD5/Short/RidgeCount.lean} (Lemma~\ref{eq:ridge-count}),
+multiplied by two, as \texttt{KalaiD5.CentralAt.four\_mul\_finsum\_pairCharge\_polar\_eq}, and its
+dual form as \texttt{KalaiD5.CentralAt.four\_mul\_finsum\_pairCharge\_eq}. It is the same linear
+combination of (1) with $2G = 2f_{03} - 3f_{04} - 6f_3 + 10f_4$ (node~\ref{lib:facet-sums}
+(2) and the factor of two), stated doubled to avoid $\tfrac12$. (3) is the library's own form
+$g = v - 3e + z + u$ (node~\ref{lib:local-g}) summed with (2); the manuscript does not state it.
+(4), with $D(F) = \Delta_2(F)$ and $D(P) = \Delta_2(P)$, is $2\sum_P D(F) - 3D(P) = V$, the first
+expression of (eq:global) (L130--L133), and $V \ge 0$ is node~\ref{lib:facet-sums} (3) with $c = 0$
+(a core point by \texttt{CentralAt.core\_zero}).
+\bpsource{kalai\_d5\_reduced.tex:L105--L113, L130--L133}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[The exact slack and the coupling identity]
+\label{lib:slack}
+\leanok
+\lean{KalaiD5.PolytopeSet.excess_sub_add_twelve_eq, KalaiD5.PolytopeSet.three_mul_excess_slack,
+  KalaiD5.PolytopeSet.finsum_polygonDefect_add_toricG2_add_toricG2_polar}
+\uses{lib:ledger, lib:facet-sums, lib:euler, lib:vertex-figure-euler, lib:polar-flags}
+Let $E$ be finite-dimensional with $\dim E = 5$, $P$ a polytope with core point $c$,
+$Q = (P - c)^\circ$, $\varepsilon = (2f_1(P) - 5f_0(P)) + (2f_1(Q) - 5f_0(Q))$ and $N = f_0 + f_4$
+as in node~\ref{lib:ledger}, and $V$ as in node~\ref{lib:facet-sums}. Then
+(1) $\varepsilon - N + 12 = 2(f_1 + f_3 - 3N + 6)$;
+(2) $3(\varepsilon - N + 12) = 2V + 2(f_{14} - 2f_{04}) + 2(f_{03} - 2f_{04})$.
+(3) If $0$ is a core point of $P$ (no central symmetry assumed), then
+$V + g_2^{\mathrm{tor}}(P) + g_2^{\mathrm{tor}}(P^\circ) = 2 f_{04} - 8N + 36$.
+
+\noindent\emph{Relation to the manuscript.} The library's $\varepsilon$ is $2E - 5N$
+(node~\ref{lib:ledger}), so (1) says $\varepsilon - N + 12 = 2T$ with the manuscript's
+$T = E - 3N + 6$ (L42). For $P$ centrally symmetric about $0$ (take $c = 0$), (2) and
+node~\ref{lib:pair-sums} (1) give $6T = 2V + 4U + 4U^\circ$, i.e.\ $V = 3T - 2(U + U^\circ)$, and with
+node~\ref{lib:pair-sums} (4) this is the outer equality of (eq:global),
+$2\sum_P D(F) - 3D(P) = 3T - 2(U + U^\circ)$ (L133), with $0 \le V$. The middle expression of
+(eq:global), $f_{04} - 4N + 18 - G - G^\circ$, is not stated by any declaration; it equals
+$3T + 4f_{04} - f_{03} - f_{14} = 3T - 2(U + U^\circ)$ by linear arithmetic from $2G + 2G^\circ =
+2f_{03} + 2f_{14} - 6f_{04} - 6E + 10N$ (node~\ref{lib:facet-sums} (2), (4) and the factor of two).
+(3) is about the toric $g_2$ of the five-polytopes $P$ and $P^\circ$, not about $G, G^\circ$; with
+$\tau = g_2^{\mathrm{tor}} - 5 = 2a$ (node~\ref{lib:neg-sector}) it reads
+$2f_{04} = 8N - 26 + V + \tau(P) + \tau(P^\circ)$. The manuscript does not state (3); it agrees with
+the sum of the second identity of (eq:balance) for $P$ and for $P^\circ$, $\tau(P) + \tau(P^\circ) =
+G + G^\circ + f_{04} - 4N + 8$, combined with $V = f_{04} - 4N + 18 - G - G^\circ$ from (eq:global).
+\bpsource{kalai\_d5\_reduced.tex:L42, L105--L110, L124--L133}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Nonnegative charge sums and the upper range $N\le42$]
+\label{lib:upper-range}
+\leanok
+\lean{KalaiD5.CentralAt.finsum_pairCharge_nonneg, KalaiD5.PolytopeSet.six_mul_sub_nine_le_faceCount,
+  KalaiD5.PolytopeSet.le_forty_two_of_faceCount_le}
+\uses{lib:antipodal-pairs, lib:local-nonneg, lib:ledger}
+(1) If $\dim E=5$ and $P$ is a full-dimensional polytope centrally symmetric about $0$, then
+$\sum_{\pi\in\mathrm{AntipodalPairs}(P,5)}\mathrm{pairCharge}(\pi)\ge0$ and the same sum for $P^\circ$ is
+$\ge0$. (2) If $\dim E=5$ and $P$ is a polytope with a core point $c$, then $\sface(P)\ge6N-9$ in $\mathbb{Z}$,
+with $N=f_0+f_4$; hence, if moreover $\sface(P)\le243$, then $N\le42$.
+
+\noindent\emph{Relation to the manuscript.} (1) is $U\ge0$ and $U^\circ\ge0$ (node~\ref{lib:antipodal-pairs}:
+$U$ is the sum of $\mathrm{pairCharge}$), proved facet by facet from $u(F)=\mathrm{charge}(F)\ge0$
+(\texttt{PolytopeSet.charge\_nonneg\_of\_finrank\_eq\_four}, node~\ref{lib:local-nonneg}); with the budget
+$U\le T\le126-3N$ (L139) it gives the manuscript's $N\le42$ (L248). (2) is a different route to $N\le42$: with
+$\sface(P)=2E+3$ it says $E\ge3N-6$, i.e.\ $T\ge0$, for every five-polytope with a core point, without central
+symmetry; the manuscript does not state it.
+\bpsource{kalai\_d5\_reduced.tex:L139, L248}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\section{Full facets, difference bodies and covering pairs}
+
+\begin{definition}[Full facets, strictly antipodal pairs, covering facet pairs]
+\label{lib:full-cover-defs}
+\leanok
+\lean{KalaiD5.IsFullFacet, KalaiD5.IsStrictlyAntipodal, KalaiD5.coverFacetPairs}
+\uses{lib:basic-defs}
+Let $Q\subseteq E$ and $F$ a face of $Q$. $F$ is a \emph{full facet} (\texttt{IsFullFacet F}) if
+$\operatorname{rk}F=\dim E$ and every vertex of $Q$ lies in $F\cup-F$. For $A\subseteq E$ and $a,b\in E$, $(a,b)$ is
+\emph{strictly antipodal} in $A$ (\texttt{IsStrictlyAntipodal A a b}) if $a\ne b$ and some linear form $\ell$ has
+$\{x\in A:\ell(x)=\max_A\ell\}=\{a\}$ and $\{x\in A:\ell(x)=\min_A\ell\}=\{b\}$ (ordered pairs; the relation is
+symmetric). For $X\subseteq E$, \texttt{coverFacetPairs X} is the number of ordered pairs $(R,S)$ of faces of $X$ of
+rank $4$ such that every vertex of $X$ lies in $R$ or in $S$.
+
+\noindent\emph{Relation to the manuscript.} For $P=-P$, a full facet is the manuscript's full facet (L250--L251);
+see Definition~\ref{def:full-cover}. Covering pairs of a four-polytope $F$ (L251--L252) are counted on a polar
+$H$ of $F$: \texttt{coverFacetPairs H} $=2c(F)$ (Lemma~\ref{lem:covering-pairs}).
+\bpsource{kalai\_d5\_reduced.tex:L250--L253}
+\end{definition}
+
+\begin{theorem}[The difference body of a full facet]
+\label{lib:full-difference}
+\leanok
+\lean{KalaiD5.CentralAt.natCard_rank_of_isFullFacet, KalaiD5.CentralAt.faceCount_of_isFullFacet,
+  KalaiD5.CentralAt.natCard_facets_of_isFullFacet, KalaiD5.CentralAt.natCard_edges_of_isFullFacet,
+  KalaiD5.PolytopeSet.sub, KalaiD5.vectorSpan_sub_self, KalaiD5.centralAt_zero_sub_self,
+  KalaiD5.PolytopeSet.ncard_extremePoints_sub_self, KalaiD5.IsStrictlyAntipodal.symm}
+\uses{lib:full-cover-defs, lib:basic-defs, lib:face-basics}
+(1) For polytopes $A,B$, $A-B$ is a polytope; $\operatorname{vectorSpan}(A-A)=\operatorname{vectorSpan}A$ and
+$A-A$ is centrally symmetric about $0$, for every set $A$. (2) If $A$ is a polytope with at least two points, then
+$(a,b)\mapsto a-b$ is a bijection from the ordered strictly antipodal pairs of $A$ onto the vertices of $A-A$; so
+$f_0(A-A)=\#\{(a,b):\texttt{IsStrictlyAntipodal A a b}\}$. (3) Let $Q$ be a polytope centrally symmetric about $0$
+with $\operatorname{aff}Q=E$ and $F$ a full facet of $Q$; write $B=F-F$. Then for every $r\in\mathbb{N}$,
+$f[Q,r+1]=2f[F,r+1]+\#\{\text{nonempty faces of }B\text{ of rank }r\}$, i.e.\ $f_r(Q)=2f_r(F)+f_{r-1}(B)$;
+$\sface(Q)=2\sface(F)+\sface(B)$; and, if $\dim E\ge2$, $f[Q,\dim E]=2+\#\{\text{faces of }B\text{ of rank }\dim E-1\}$
+and $f_1(Q)=2f_1(F)+\#\{(a,b):\texttt{IsStrictlyAntipodal F a b}\}$.
+
+\noindent\emph{Relation to the manuscript.} This is ``the middle section $M=(F-F)/2$ cuts every face meeting both
+bases one dimension lower. Thus $f_3(M)=f_4-2$'' (L254--L255), with $B=2M$ in place of $M$ (the same face
+numbers); the face bijection is proved through a normal form of $Q$, and only its counting consequences are
+public. (2) is the vertex part of ``each covering pair $p,q$ gives two vertices $\pm(p-q)/2$ of $M$'' (L261--L263).
+\bpsource{kalai\_d5\_reduced.tex:L254--L256, L261--L263}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Stress bound through a full facet]
+\label{lib:full-stress}
+\leanok
+\lean{KalaiD5.CentralAt.full_face_stress_bound, KalaiD5.CentralAt.le_two_mul_faceCount_of_finrank_eq_four,
+  KalaiD5.CentralAt.choose_two_sub_finrank_le_toricG2}
+\uses{lib:full-difference, lib:local-ridge, lib:neg-sector, lib:face-count-dim}
+(1) If $P$ is a polytope centrally symmetric about $0$ with $d=\dim P\ge3$, then
+$g_2^{\mathrm{tor}}(P)\ge\binom d2-d$ in $\mathbb{Z}$. (2) If $X$ is a polytope centrally symmetric about $0$ with
+$\dim X=4$, then $7f_0(X)+7f_3(X)-6\le2\sface(X)$. (3) If $\dim E=5$, $Q$ is a polytope centrally symmetric about $0$
+with $\operatorname{aff}Q=E$, and $F$ is a full facet of $Q$, then, in $\mathbb{Z}$,
+\[
+  4\sface(F)+7\#\{(a,b):\texttt{IsStrictlyAntipodal F a b}\}+7f_4(Q)-20\le2\sface(Q).
+\]
+
+\noindent\emph{Relation to the manuscript.} With $\sface(Q)=2E+3$, $\sface(F)=1+2(f_1(F)+f_3(F))$ and
+node~\ref{lib:full-difference}~(2), (3) is $4(f_1(F)+f_3(F))+\frac72f_0(M)\le2E+11-\frac72f_4$, the covering inequality
+(L258--L260) with $11$ in place of $12$. The manuscript uses $4f_1(M)\ge7f_0(M)+3f_3(M)-10$ (from $g(M)\ge0$); (2)
+gives $4f_1(X)\ge7f_0(X)+3f_3(X)-8$, from $g(X)\ge2$ by (1) at $d=4$ (Lemma~\ref{eq:covering}).
+\bpsource{kalai\_d5\_reduced.tex:L256--L260}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Covering vertex pairs are strictly antipodal]
+\label{lib:cover-vertex-pairs}
+\leanok
+\lean{KalaiD5.PolytopeSet.exists_pos_mem_depBody, KalaiD5.PolytopeSet.isStrictlyAntipodal_iff_exists_mem_depBody,
+  KalaiD5.PolytopeSet.isStrictlyAntipodal_of_forall_mem_or_mem, KalaiD5.PolytopeSet.exists_injective_core_preimage,
+  KalaiD5.isStrictlyAntipodal_image_iff, KalaiD5.natCard_isStrictlyAntipodal_image}
+\uses{lib:full-cover-defs, lib:basic-defs, lib:face-basics}
+Let $W$ be a finite-dimensional real vector space, $F\subseteq W$ a polytope with core point $0$, and
+$e:\iota\simeq\{G : \texttt{Face F} \mid \operatorname{rk}G=\dim W\}$ an indexing of its facets by a finite type; let
+$\nu_i$ be the normal of the facet $e(i)$ (\texttt{facetNormal}: a linear form with $\nu_i\le1$ on $F$ and
+$e(i)=\{y\in F:\nu_i(y)=1\}$). The dependency body \texttt{depBody $\nu$} is the set of $z\in\R^\iota$ with $z\ge0$,
+$\sum_iz_i\nu_i=0$ and $\sum_iz_i=1$. (1) The dependency body contains a point with all coordinates positive.
+(2) For vertices $v\ne w$ of $F$, $(v,w)$ is strictly antipodal iff some point $z$ of the dependency body has
+$\{i:z_i=0\}$ equal to the set of facets containing neither $v$ nor $w$. (3) Hence if every facet of $F$
+contains $v$ or $w$, then \texttt{IsStrictlyAntipodal F v w}. (4) Every nonempty polytope $X$ in a real vector space
+$E$ is $T(T^{-1}X)$ for an injective affine map $T:\operatorname{vectorSpan}X\to E$ with $T^{-1}X$ a polytope having
+core point $0$. (5) An injective affine map $\varphi$ preserves and reflects strictly antipodal pairs, and preserves
+their number: $\#\{(a,b):\texttt{IsStrictlyAntipodal }(\varphi X)\ a\ b\}=\#\{(a,b):\texttt{IsStrictlyAntipodal X a b}\}$.
+
+\noindent\emph{Relation to the manuscript.} (1) is the strictly positive zero sum of the facet normals and (3) is
+``a covering pair $p,q$ gives a form maximized exactly at $p$ and minimized exactly at $q$'' (L261--L263); (4) and
+(5) transport this to a four-polytope $F$ lying in a larger space (Lemma~\ref{lem:covering-pairs}).
+\bpsource{kalai\_d5\_reduced.tex:L261--L263}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\begin{theorem}[Covering facet pairs give strictly antipodal pairs]
+\label{lib:cover-pairs}
+\leanok
+\lean{KalaiD5.coverFacetPairs_le_natCard_isStrictlyAntipodal_of_combEquiv_polar}
+\uses{lib:full-cover-defs, lib:polar-face-equiv, lib:intrinsic-polar}
+Let $W$ be a real vector space of dimension $4$, $H\subseteq W$ a polytope with core point $0$, and $X'$ a polytope in
+a finite-dimensional real vector space with $X'$ combinatorially equivalent to $H^\circ$ (\texttt{CombEquiv X'
+(polar H)}). Then $\texttt{coverFacetPairs H}\le\#\{(a,b):\texttt{IsStrictlyAntipodal X' a b}\}$.
+
+\noindent\emph{Relation to the manuscript.} With $H$ an intrinsic polar of a four-polytope $F$
+(node~\ref{lib:intrinsic-polar}) and $X'=F$, the left side is $2c(F)$ and the right side is $f_0(F-F)$
+(node~\ref{lib:full-difference}~(2)): this is $f_0(M)\ge2c(F)$, ``each covering pair $p,q$ gives two vertices
+$\pm(p-q)/2$ of $M$'' (L261--L263), as used at L270 and L290--L295 (Lemma~\ref{lem:covering-pairs}).
+\bpsource{kalai\_d5\_reduced.tex:L261--L263}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\section{Full facets of product type}
+
+\begin{theorem}[No full triangle-product facet at most $243$]
+\label{lib:full-triangle-product}
+\leanok
+\lean{KalaiD5.CentralAt.not_combEquiv_two_two_of_faceCount_le,
+  KalaiD5.CentralAt.two_hundred_sixty_seven_le_faceCount_of_combEquiv_two_two,
+  KalaiD5.PolytopeSet.le_natCard_isStrictlyAntipodal_of_combEquiv_simplexModel_prod}
+\uses{lib:basic-defs, lib:few-facets}
+Let $E$ be finite-dimensional and $X \subseteq E$ a polytope with $\operatorname{aff} X = E$ that is
+centrally symmetric about $0$ (\texttt{PolytopeSet X}, \texttt{FullDim X}, \texttt{CentralAt 0 X}).
+(1) If some full facet $F$ of $X$ (\texttt{IsFullFacet F}: a facet with every vertex of $X$ in $F$ or in
+$-F$) is combinatorially equivalent to $\Delta_2 \times \Delta_2$ (\texttt{CombEquiv F
+(simplexModel 2 $\times^s$ simplexModel 2)}), then $\sface(X) \ge 267$. (2) Hence, if
+$\sface(X) \le 243$, no full facet of $X$ is combinatorially equivalent to $\Delta_2 \times \Delta_2$.
+(3) For any polytope $Y$ combinatorially equivalent to $\Delta_p \times \Delta_q$ with $p, q \ge 1$, the
+ordered pairs $(a, b)$ with \texttt{IsStrictlyAntipodal Y a b} number at least $(p+1)p(q+1)q$.
+No dimension hypothesis is taken in (1)--(2): the facet type forces $\dim E = 5$.
+
+\noindent\emph{Relation to the manuscript.} (2) is Lemma~\ref{lem:cover}(a), ``No full facet is a triangle
+product'' (L265--L266), under the standing hypotheses (H): \texttt{PolytopeSet P}, \texttt{FullDim P},
+\texttt{CentralAt 0 P} are part of (H), and $\sface(P) \le 243$ is $E \le 120$
+(Lemma~\ref{lem:euler-five}(c)). The
+manuscript proves it with the eighteen covering pairs of $\Delta_2\times\Delta_2$ in the covering inequality,
+$4(18+6)+7\cdot18 = 222 > 189$ (L270--L271). The library proves (1) by a different and sharper route:
+$\sface(X) = 2\sface(F) + \sface(F - F)$ for a full facet (\texttt{CentralAt.faceCount\_of\_isFullFacet}) with a
+lower bound on $\sface(F - F)$ from the dependency body of a product of simplices
+(\texttt{CentralAt.le\_faceCount\_of\_isFullFacet\_of\_combEquiv\_simplexModel\_prod},
+\texttt{Recognition/FullProducts.lean}). The manuscript's eighteen pairs are (3) at $p = q = 2$:
+$36 = 2 \cdot 18$ ordered strictly antipodal pairs (\texttt{Recognition/FullProductEdges.lean}), a separate
+declaration that the proof of (1) does not need.
+\bpsource{kalai\_d5\_reduced.tex:L265--L266, L270--L271}
+\end{theorem}
+\begin{proof}
+\leanok
+\end{proof}
+
+\paragraph{Not covered by the library.} No node of this chapter states the following, and they are
+nodes of the later chapters: ``for pairwise disjoint nonsimple facets, $D(F^\circ) \ge u$'' (L62,
+L76--L77) (the identification $D(F^\circ) = z(F)$ is
+node~\ref{lib:intrinsic-polar-signature}~(7)); $h = 0$ for a nonpyramid with $d + 2$ facets
+(node~\ref{lib:few-facets}); ``$2U - U^\circ$ sums $2f_1(R) - 3f_0(R)$ over ridge pairs'' (L112--L113)
+as a global statement; the last equality of (eq:ridge-count) and the middle expression of
+(eq:global) as single declarations (both are linear combinations of nodes~\ref{lib:facet-sums},
+\ref{lib:pair-sums} and~\ref{lib:slack}); the second identity of (eq:balance),
+$2a - G = \tfrac12 f_{04} - 2N + 4$ (L127--L128), whose first identity is node~\ref{lib:neg-sector};
+the case argument and the budgets (eq:budgets) (L134--L140); the hyperplane reduction
+(L142--L200); and the full-facet property and the centrally symmetric faces of Hanner polytopes (L34, L36--L38),
+which are proved in the blueprint from the nodes of this chapter (Lemma~\ref{lem:hanner-facts}(b),(d)).

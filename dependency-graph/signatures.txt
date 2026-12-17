@@ -1,0 +1,294 @@
+@@@KalaiD5.faceCount_eq_243_of_hanner|KalaiD5.Hanner.Count
+KalaiD5.faceCount_eq_243_of_hanner (P : Set KalaiD5.E5) (c : KalaiD5.E5)
+  (h : KalaiD5.Hanner ((fun x => x - c) '' P)) : KalaiD5.faceCount P = 243
+@@@KalaiD5.HannerIn.hannerIn_span_sub_of_centralAt|KalaiD5.Hanner.SymmetricFaces
+KalaiD5.HannerIn.hannerIn_span_sub_of_centralAt.{u_1} {E : Type u_1} [AddCommGroup E]
+  [_root_.Module ℝ E] {U : Submodule ℝ E} {A : Set E} (h : KalaiD5.HannerIn U A)
+  (K : KalaiD5.Face A) (hne : (↑K).Nonempty) {c : E} (hc : KalaiD5.CentralAt c ↑K) :
+  KalaiD5.HannerIn (Submodule.span ℝ ((fun x => x - c) '' ↑K)) ((fun x => x - c) '' ↑K)
+@@@KalaiD5.PolytopeSet.faceCount_le_243_iff|KalaiD5.Short.EulerFive
+KalaiD5.PolytopeSet.faceCount_le_243_iff.{u_1} {E : Type u_1} [AddCommGroup E] [_root_.Module ℝ E]
+  {P : Set E} (hP : KalaiD5.PolytopeSet P) (h : Module.finrank ℝ ↥(vectorSpan ℝ P) = 5) :
+  KalaiD5.faceCount P ≤ 243 ↔
+    ↑(Nat.card { K // K.rank = 2 }) + ↑(Nat.card { K // K.rank = 4 }) ≤ 120
+@@@KalaiD5.PolytopeSet.natCard_flag_pair_eq_finsum|KalaiD5.Counting.FlagFibres
+KalaiD5.PolytopeSet.natCard_flag_pair_eq_finsum.{u_1} {E : Type u_1} [AddCommGroup E]
+  [_root_.Module ℝ E] {X : Set E} (hX : KalaiD5.PolytopeSet X) (i j : ℕ) :
+  Nat.card { p // p.1.rank = i + 1 ∧ p.2.rank = j + 1 ∧ p.1 ≤ p.2 } =
+    ∑ᶠ (G : { G // G.rank = j + 1 }), Nat.card { H // H.rank = i + 1 }
+@@@KalaiD5.PolytopeSet.toricG2_le_charge_of_ten|KalaiD5.LocalGeometry.TenVertexStressPrice
+KalaiD5.PolytopeSet.toricG2_le_charge_of_ten.{u_1} {E : Type u_1} [AddCommGroup E]
+  [_root_.Module ℝ E] {X : Set E} (hX : KalaiD5.PolytopeSet X)
+  (h4 : Module.finrank ℝ ↥(vectorSpan ℝ X) = 4) (h10 : KalaiD5.vertexSurplus X ≤ 5)
+  (hu : 0 < KalaiD5.charge X) : KalaiD5.toricG2 X ≤ KalaiD5.charge X
+@@@KalaiD5.CentralAt.four_mul_finsum_pairCharge_polar_eq|KalaiD5.Short.RidgeCount
+KalaiD5.CentralAt.four_mul_finsum_pairCharge_polar_eq.{u_1} {E : Type u_1} [AddCommGroup E]
+  [_root_.Module ℝ E] {P : Set E} (hP : KalaiD5.PolytopeSet P) (hfull : KalaiD5.FullDim P)
+  (hc : KalaiD5.CentralAt 0 P) (h5 : Module.finrank ℝ E = 5) :
+  4 * ∑ᶠ (π : KalaiD5.AntipodalPairs (KalaiD5.polar P) 5), KalaiD5.pairCharge π =
+    6 * ↑(Nat.card { K // K.rank = 4 }) -
+          ↑(Nat.card { p // p.1.rank = 1 ∧ p.2.rank = 5 ∧ p.1 ≤ p.2 }) -
+        10 * ↑(Nat.card { K // K.rank = 5 }) +
+      2 * ∑ᶠ (π : KalaiD5.AntipodalPairs P 5), KalaiD5.pairLift KalaiD5.toricG2 ⋯ π
+@@@KalaiD5.CentralAt.finsum_pairCharge_le_two_mul_polar|KalaiD5.Short.RidgeExcess
+KalaiD5.CentralAt.finsum_pairCharge_le_two_mul_polar.{u_1} {E : Type u_1} [AddCommGroup E]
+  [_root_.Module ℝ E] {P : Set E} (hP : KalaiD5.PolytopeSet P) (hfull : KalaiD5.FullDim P)
+  (hc : KalaiD5.CentralAt 0 P) (h5 : Module.finrank ℝ E = 5) :
+  ∑ᶠ (π : KalaiD5.AntipodalPairs P 5), KalaiD5.pairCharge π ≤
+    2 * ∑ᶠ (π : KalaiD5.AntipodalPairs (KalaiD5.polar P) 5), KalaiD5.pairCharge π
+@@@KalaiD5.CentralAt.min_two_le_finrank_negStressSpace_polar|KalaiD5.Short.AntipodalStress
+KalaiD5.CentralAt.min_two_le_finrank_negStressSpace_polar.{u_1} {E : Type u_1} [AddCommGroup E]
+  [_root_.Module ℝ E] {P : Set E} (hc : KalaiD5.CentralAt 0 P) (hP : KalaiD5.PolytopeSet P)
+  (hfull : KalaiD5.FullDim P) (h5 : Module.finrank ℝ E = 5)
+  {β : KalaiD5.ApexChoice (KalaiD5.polar P)} (hβ : β.IsAntipodal) :
+  min 2
+      (∑ᶠ (π : KalaiD5.AntipodalPairs (KalaiD5.polar P) 5), KalaiD5.pairLift KalaiD5.toricG2 ⋯ π) ≤
+    ↑(Module.finrank ℝ ↥(KalaiD5.negStressSpace (KalaiD5.twoSkeleton (KalaiD5.polar P) β)))
+@@@KalaiD5.CentralAt.four_mul_finrank_negStressSpace_sub_eq|KalaiD5.Short.Balance
+KalaiD5.CentralAt.four_mul_finrank_negStressSpace_sub_eq.{u_1} {E : Type u_1} [AddCommGroup E]
+  [_root_.Module ℝ E] {P : Set E} (hP : KalaiD5.PolytopeSet P) (hfull : KalaiD5.FullDim P)
+  (hc : KalaiD5.CentralAt 0 P) (h5 : Module.finrank ℝ E = 5) {α : KalaiD5.ApexChoice P}
+  (hα : α.IsAntipodal) :
+  4 * ↑(Module.finrank ℝ ↥(KalaiD5.negStressSpace (KalaiD5.twoSkeleton P α))) -
+      2 * ∑ᶠ (π : KalaiD5.AntipodalPairs P 5), KalaiD5.pairLift KalaiD5.toricG2 ⋯ π =
+    ↑(Nat.card { p // p.1.rank = 1 ∧ p.2.rank = 5 ∧ p.1 ≤ p.2 }) -
+        4 * (↑(Nat.card { K // K.rank = 1 }) + ↑(Nat.card { K // K.rank = 5 })) +
+      8
+@@@KalaiD5.PolytopeSet.finsum_polygonDefect_nonneg|KalaiD5.Counting.Slack
+KalaiD5.PolytopeSet.finsum_polygonDefect_nonneg.{u_1} {E : Type u_1} [AddCommGroup E]
+  [_root_.Module ℝ E] {P : Set E} [FiniteDimensional ℝ E] (hP : KalaiD5.PolytopeSet P)
+  (h5 : Module.finrank ℝ E = 5) {c : E} (hc : ∀ (x : E), ∃ t, 0 < t ∧ c + t • x ∈ P) :
+  0 ≤
+    ∑ᶠ (C : { C // C.rank = 3 }),
+      (↑(Set.extremePoints ℝ ↑↑C).ncard - 3) * (↑(Nat.card { F // ↑C ≤ F ∧ F.rank = 5 }) - 3)
+@@@KalaiD5.CentralAt.budgets|KalaiD5.Short.Budgets
+KalaiD5.CentralAt.budgets.{u_1} {E : Type u_1} [AddCommGroup E] [_root_.Module ℝ E] {P : Set E}
+  (hP : KalaiD5.PolytopeSet P) (hfull : KalaiD5.FullDim P) (hc : KalaiD5.CentralAt 0 P)
+  (h5 : Module.finrank ℝ E = 5)
+  (hE : Nat.card { K // K.rank = 2 } + Nat.card { K // K.rank = 4 } ≤ 120) :
+  4 * (↑(Nat.card { K // K.rank = 1 }) + ↑(Nat.card { K // K.rank = 5 })) - 8 ≤
+      ↑(Nat.card { p // p.1.rank = 1 ∧ p.2.rank = 5 ∧ p.1 ≤ p.2 }) ∧
+    ∑ᶠ (π : KalaiD5.AntipodalPairs P 5), KalaiD5.pairCharge π ≤
+        ↑(Nat.card { K // K.rank = 2 }) + ↑(Nat.card { K // K.rank = 4 }) -
+            3 * (↑(Nat.card { K // K.rank = 1 }) + ↑(Nat.card { K // K.rank = 5 })) +
+          6 ∧
+      ↑(Nat.card { K // K.rank = 2 }) + ↑(Nat.card { K // K.rank = 4 }) -
+              3 * (↑(Nat.card { K // K.rank = 1 }) + ↑(Nat.card { K // K.rank = 5 })) +
+            6 ≤
+          126 - 3 * (↑(Nat.card { K // K.rank = 1 }) + ↑(Nat.card { K // K.rank = 5 })) ∧
+        2 * ∑ᶠ (π : KalaiD5.AntipodalPairs P 5), KalaiD5.pairCharge π -
+              ∑ᶠ (π : KalaiD5.AntipodalPairs P 5), KalaiD5.pairLift KalaiD5.toricG2 ⋯ π +
+            (2 * ∑ᶠ (π : KalaiD5.AntipodalPairs (KalaiD5.polar P) 5), KalaiD5.pairCharge π -
+              ∑ᶠ (π : KalaiD5.AntipodalPairs (KalaiD5.polar P) 5),
+                KalaiD5.pairLift KalaiD5.toricG2 ⋯ π) ≤
+          3 *
+              (↑(Nat.card { K // K.rank = 2 }) + ↑(Nat.card { K // K.rank = 4 }) -
+                  3 * (↑(Nat.card { K // K.rank = 1 }) + ↑(Nat.card { K // K.rank = 5 })) +
+                6) -
+            10
+@@@KalaiD5.CentralAt.six_le_ncard_extremePoints_diff_of_not_hanner|KalaiD5.Short.Hyperplane
+KalaiD5.CentralAt.six_le_ncard_extremePoints_diff_of_not_hanner.{u_1} {E : Type u_1}
+  [AddCommGroup E] [_root_.Module ℝ E] {P : Set E} (hP : KalaiD5.PolytopeSet P)
+  (hfull : KalaiD5.FullDim P) (hc : KalaiD5.CentralAt 0 P) (h5 : Module.finrank ℝ E = 5)
+  (hnH : ¬KalaiD5.Hanner P) (h243 : KalaiD5.faceCount P ≤ 243) {H : Submodule ℝ E}
+  (hH : IsCoatom H) : 6 ≤ (Set.extremePoints ℝ P \ ↑H).ncard
+@@@KalaiD5.PolytopeSet.faceCount_eq_add_finsum_thick|KalaiD5.Geometry.ProjectionRoofs
+KalaiD5.PolytopeSet.faceCount_eq_add_finsum_thick.{u_1} {Y : Type u_1} [AddCommGroup Y]
+  [_root_.Module ℝ Y] {X : Set (Y × ℝ)} (hX : KalaiD5.PolytopeSet X) :
+  KalaiD5.faceCount X =
+    KalaiD5.faceCount (Prod.fst '' X) +
+      ∑ᶠ (A : { A // (↑A).Nonempty ∧ ∃ y ∈ ↑A, ∃ z₁ z₂, z₁ ≠ z₂ ∧ (y, z₁) ∈ X ∧ (y, z₂) ∈ X }),
+        (Nat.card
+            { F //
+              (↑F).Nonempty ∧
+                (Prod.fst '' ↑F ⊆ ↑↑A ∧
+                    ∀ (A' : KalaiD5.Face (Prod.fst '' X)), Prod.fst '' ↑F ⊆ ↑A' → ↑↑A ⊆ ↑A') ∧
+                  ∀ x ∈ ↑F, ∀ (μ : ℝ), 0 < μ → x + μ • (0, 1) ∉ X } +
+          Nat.card
+            { F //
+              (↑F).Nonempty ∧
+                (Prod.fst '' ↑F ⊆ ↑↑A ∧
+                    ∀ (A' : KalaiD5.Face (Prod.fst '' X)), Prod.fst '' ↑F ⊆ ↑A' → ↑↑A ⊆ ↑A') ∧
+                  ∀ x ∈ ↑F, ∀ (μ : ℝ), 0 < μ → x - μ • (0, 1) ∉ X })
+@@@KalaiD5.CentralAt.polarFibre_hannerIn_of_faceCount_eq|KalaiD5.Short.HypBound
+KalaiD5.CentralAt.polarFibre_hannerIn_of_faceCount_eq.{u_1} {E : Type u_1} [AddCommGroup E]
+  [_root_.Module ℝ E] {P : Set E} {H : Submodule ℝ E} (hP : KalaiD5.PolytopeSet P)
+  (hfull : KalaiD5.FullDim P) (hc : KalaiD5.CentralAt 0 P) (h5 : Module.finrank ℝ E = 5)
+  (hH : IsCoatom H) (hspan : Submodule.span ℝ (Set.extremePoints ℝ P ∩ ↑H) = H)
+  {ζ : Module.Dual ℝ E} (hker : LinearMap.ker ζ = H) {p p' : E}
+  (hMeq : Set.extremePoints ℝ P \ ↑H = {p, -p, p', -p'}) {t : ℝ} (hp : ζ p = 1) (hp' : ζ p' = t)
+  (ht0 : 0 < t) (ht1 : t ≤ 1) {a : ↥H} (ha : ↑a = p' - t • p) (ha0 : a ≠ 0)
+  (h243 : KalaiD5.faceCount P = 243) :
+  KalaiD5.faceCount
+        (KalaiD5.polar (Subtype.val ⁻¹' (convexHull ℝ) (Set.extremePoints ℝ P ∩ ↑H)) ∩
+          {h | |h a| ≤ 1 + t}) =
+      81 ∧
+    KalaiD5.faceCount
+          (KalaiD5.polar (Subtype.val ⁻¹' (convexHull ℝ) (Set.extremePoints ℝ P ∩ ↑H)) ∩
+            {h | |h a| ≤ 1 - t}) =
+        3 ^
+          Module.finrank ℝ
+            ↥(vectorSpan ℝ
+                (KalaiD5.polar (Subtype.val ⁻¹' (convexHull ℝ) (Set.extremePoints ℝ P ∩ ↑H)) ∩
+                  {h | |h a| ≤ 1 - t})) ∧
+      KalaiD5.HannerIn
+          (Submodule.span ℝ
+            (KalaiD5.polar (Subtype.val ⁻¹' (convexHull ℝ) (Set.extremePoints ℝ P ∩ ↑H)) ∩
+              {h | |h a| ≤ 1 + t}))
+          (KalaiD5.polar (Subtype.val ⁻¹' (convexHull ℝ) (Set.extremePoints ℝ P ∩ ↑H)) ∩
+            {h | |h a| ≤ 1 + t}) ∧
+        KalaiD5.HannerIn
+          (Submodule.span ℝ
+            (KalaiD5.polar (Subtype.val ⁻¹' (convexHull ℝ) (Set.extremePoints ℝ P ∩ ↑H)) ∩
+              {h | |h a| ≤ 1 - t}))
+          (KalaiD5.polar (Subtype.val ⁻¹' (convexHull ℝ) (Set.extremePoints ℝ P ∩ ↑H)) ∩
+            {h | |h a| ≤ 1 - t})
+@@@KalaiD5.CentralAt.hanner_of_span_eq_of_faceCount_eq|KalaiD5.Short.HypEquality
+KalaiD5.CentralAt.hanner_of_span_eq_of_faceCount_eq.{u_1} {E : Type u_1} [AddCommGroup E]
+  [_root_.Module ℝ E] {P : Set E} {H : Submodule ℝ E} (hP : KalaiD5.PolytopeSet P)
+  (hfull : KalaiD5.FullDim P) (hc : KalaiD5.CentralAt 0 P) (h5 : Module.finrank ℝ E = 5)
+  (hH : IsCoatom H) (hM : (Set.extremePoints ℝ P \ ↑H).ncard = 4)
+  (hspan : Submodule.span ℝ (Set.extremePoints ℝ P ∩ ↑H) = H) (h243 : KalaiD5.faceCount P = 243) :
+  KalaiD5.Hanner P
+@@@KalaiD5.CentralAt.fourteen_le_ncard_extremePoints_of_not_hanner|KalaiD5.Short.RidgeMisses
+KalaiD5.CentralAt.fourteen_le_ncard_extremePoints_of_not_hanner.{u_1} {E : Type u_1}
+  [AddCommGroup E] [_root_.Module ℝ E] {P : Set E} [FiniteDimensional ℝ E]
+  (hP : KalaiD5.PolytopeSet P) (hfull : KalaiD5.FullDim P) (hc : KalaiD5.CentralAt 0 P)
+  (h5 : Module.finrank ℝ E = 5) (hnH : ¬KalaiD5.Hanner P) (h243 : KalaiD5.faceCount P ≤ 243) :
+  (∃ R, R.rank = 4) ∧ 14 ≤ (Set.extremePoints ℝ P).ncard
+@@@KalaiD5.CentralAt.not_combEquiv_typeA_of_ncard_eq_eighteen|KalaiD5.Short.PrismDpBound
+KalaiD5.CentralAt.not_combEquiv_typeA_of_ncard_eq_eighteen.{u_1} {E : Type u_1} [AddCommGroup E]
+  [_root_.Module ℝ E] {P : Set E} [FiniteDimensional ℝ E] (hP : KalaiD5.PolytopeSet P)
+  (hfull : KalaiD5.FullDim P) (hc : KalaiD5.CentralAt 0 P) (h5 : Module.finrank ℝ E = 5)
+  (hnH : ¬KalaiD5.Hanner P) (h243 : KalaiD5.faceCount P ≤ 243)
+  (hv : (Set.extremePoints ℝ P).ncard = 18) (F : KalaiD5.Face P) (hF : F.rank = 5) :
+  ¬KalaiD5.CombEquiv (↑F) (KalaiD5.simplexModel 3 ×ˢ KalaiD5.simplexModel 1)
+@@@KalaiD5.CentralAt.ncard_extremePoints_ne_fourteen|KalaiD5.Short.SmallFourteen
+KalaiD5.CentralAt.ncard_extremePoints_ne_fourteen.{u_1} {E : Type u_1} [AddCommGroup E]
+  [_root_.Module ℝ E] {P : Set E} [FiniteDimensional ℝ E] (hP : KalaiD5.PolytopeSet P)
+  (hfull : KalaiD5.FullDim P) (hc : KalaiD5.CentralAt 0 P) (h5 : Module.finrank ℝ E = 5)
+  (hnH : ¬KalaiD5.Hanner P) (h243 : KalaiD5.faceCount P ≤ 243) : (Set.extremePoints ℝ P).ncard ≠ 14
+@@@KalaiD5.CentralAt.ncard_extremePoints_ne_sixteen|KalaiD5.Short.SmallSixteen
+KalaiD5.CentralAt.ncard_extremePoints_ne_sixteen.{u_1} {E : Type u_1} [AddCommGroup E]
+  [_root_.Module ℝ E] {P : Set E} (hP : KalaiD5.PolytopeSet P) (hfull : KalaiD5.FullDim P)
+  (hc : KalaiD5.CentralAt 0 P) (h5 : Module.finrank ℝ E = 5) (hnH : ¬KalaiD5.Hanner P)
+  (h243 : KalaiD5.faceCount P ≤ 243) : (Set.extremePoints ℝ P).ncard ≠ 16
+@@@KalaiD5.CentralAt.eighteen_le_natCard_facets|KalaiD5.Short.SmallEighteen
+KalaiD5.CentralAt.eighteen_le_natCard_facets.{u_1} {E : Type u_1} [AddCommGroup E]
+  [_root_.Module ℝ E] {P : Set E} (hP : KalaiD5.PolytopeSet P) (hfull : KalaiD5.FullDim P)
+  (hc : KalaiD5.CentralAt 0 P) (h5 : Module.finrank ℝ E = 5) (hnH : ¬KalaiD5.Hanner P)
+  (h243 : KalaiD5.faceCount P ≤ 243) : 18 ≤ Nat.card { K // K.rank = 5 }
+@@@KalaiD5.CentralAt.twoFaceExcess_le_fourteen_of_typeA_facet|KalaiD5.Short.PrismDpBound
+KalaiD5.CentralAt.twoFaceExcess_le_fourteen_of_typeA_facet.{u_1} {E : Type u_1} [AddCommGroup E]
+  [_root_.Module ℝ E] {P : Set E} [FiniteDimensional ℝ E] (hP : KalaiD5.PolytopeSet P)
+  (hfull : KalaiD5.FullDim P) (hc : KalaiD5.CentralAt 0 P) (h5 : Module.finrank ℝ E = 5)
+  (hnH : ¬KalaiD5.Hanner P) (h243 : KalaiD5.faceCount P ≤ 243)
+  (hv : (Set.extremePoints ℝ P).ncard = 18) (F : KalaiD5.Face P) (hF : F.rank = 5)
+  (hA : KalaiD5.CombEquiv (↑F) (KalaiD5.simplexModel 3 ×ˢ KalaiD5.simplexModel 1)) :
+  KalaiD5.twoFaceExcess P ≤ 14
+@@@KalaiD5.CentralAt.min_ncard_extremePoints_natCard_facets_eq|KalaiD5.Short.SmallEighteen
+KalaiD5.CentralAt.min_ncard_extremePoints_natCard_facets_eq.{u_1} {E : Type u_1} [AddCommGroup E]
+  [_root_.Module ℝ E] {P : Set E} (hP : KalaiD5.PolytopeSet P) (hfull : KalaiD5.FullDim P)
+  (hc : KalaiD5.CentralAt 0 P) (h5 : Module.finrank ℝ E = 5) (hnH : ¬KalaiD5.Hanner P)
+  (h243 : KalaiD5.faceCount P ≤ 243) :
+  min (Set.extremePoints ℝ P).ncard (Nat.card { K // K.rank = 5 }) = 18 ∨
+    min (Set.extremePoints ℝ P).ncard (Nat.card { K // K.rank = 5 }) = 20
+@@@KalaiD5.CentralAt.ncard_extremePoints_eq_two_mul_of_isFullFacet|KalaiD5.LocalGeometry.FullFacetVertices
+KalaiD5.CentralAt.ncard_extremePoints_eq_two_mul_of_isFullFacet.{u_1} {E : Type u_1}
+  [AddCommGroup E] [_root_.Module ℝ E] {X : Set E} [FiniteDimensional ℝ E]
+  (hX : KalaiD5.PolytopeSet X) (hfull : KalaiD5.FullDim X) (hc : KalaiD5.CentralAt 0 X)
+  {F : KalaiD5.Face X} (hfF : KalaiD5.IsFullFacet F) :
+  (Set.extremePoints ℝ X).ncard = 2 * (Set.extremePoints ℝ ↑F).ncard
+@@@KalaiD5.CentralAt.ncard_add_charge_sub_toricG2_ne_ten|KalaiD5.Short.Cover
+KalaiD5.CentralAt.ncard_add_charge_sub_toricG2_ne_ten.{u_1} {E : Type u_1} [AddCommGroup E]
+  [_root_.Module ℝ E] {P : Set E} (hP : KalaiD5.PolytopeSet P) (hfull : KalaiD5.FullDim P)
+  (hc : KalaiD5.CentralAt 0 P) (h5 : Module.finrank ℝ E = 5) (hnH : ¬KalaiD5.Hanner P)
+  (h243 : KalaiD5.faceCount P ≤ 243) {F : KalaiD5.Face P} (hF : KalaiD5.IsFullFacet F)
+  (h1 : 1 ≤ KalaiD5.charge ↑F) (h2 : KalaiD5.charge ↑F ≤ 2) :
+  ↑(Set.extremePoints ℝ ↑F).ncard + KalaiD5.charge ↑F - KalaiD5.toricG2 ↑F ≠ 10
+@@@KalaiD5.CentralAt.toricG2_lt_charge_or_of_ncard_le_twenty|KalaiD5.Short.TwentyNonsimple
+KalaiD5.CentralAt.toricG2_lt_charge_or_of_ncard_le_twenty.{u_1} {E : Type u_1} [AddCommGroup E]
+  [_root_.Module ℝ E] {P : Set E} (hP : KalaiD5.PolytopeSet P) (hfull : KalaiD5.FullDim P)
+  (hc : KalaiD5.CentralAt 0 P) (h5 : Module.finrank ℝ E = 5) (hnH : ¬KalaiD5.Hanner P)
+  (h243 : KalaiD5.faceCount P ≤ 243) (h20 : (Set.extremePoints ℝ P).ncard ≤ 20) {F : KalaiD5.Face P}
+  (hF : F.rank = 5) (hu : 0 < KalaiD5.charge ↑F) :
+  KalaiD5.toricG2 ↑F < KalaiD5.charge ↑F ∨
+    KalaiD5.toricG2 ↑F = KalaiD5.charge ↑F ∧ 3 ≤ KalaiD5.charge ↑F
+@@@KalaiD5.CentralAt.ridges_simple_of_finsum_pairCharge_le_two|KalaiD5.Short.TwentyThreePairs
+KalaiD5.CentralAt.ridges_simple_of_finsum_pairCharge_le_two.{u_1} {E : Type u_1} [AddCommGroup E]
+  [_root_.Module ℝ E] {P : Set E} (hP : KalaiD5.PolytopeSet P) (hfull : KalaiD5.FullDim P)
+  (hc : KalaiD5.CentralAt 0 P) (h5 : Module.finrank ℝ E = 5) (hnH : ¬KalaiD5.Hanner P)
+  (h243 : KalaiD5.faceCount P ≤ 243) (h20 : (Set.extremePoints ℝ P).ncard ≤ 20)
+  (hU0 : 0 < ∑ᶠ (π : KalaiD5.AntipodalPairs P 5), KalaiD5.pairCharge π)
+  (hU2 : ∑ᶠ (π : KalaiD5.AntipodalPairs P 5), KalaiD5.pairCharge π ≤ 2) :
+  (∀ (R : KalaiD5.Face P),
+      R.rank = 4 →
+        2 * (↑(Nat.card { L // L.rank = 3 }) - 4) - (↑(Set.extremePoints ℝ ↑R).ncard - 4) = 0) ∧
+    ∑ᶠ (π : KalaiD5.AntipodalPairs (KalaiD5.polar P) 5), KalaiD5.pairCharge π = 4
+@@@KalaiD5.CentralAt.finsum_pairLift_toricG2_le_finsum_pairCharge_of_ncard_eq_twenty|KalaiD5.Short.ProductLinksBudget
+KalaiD5.CentralAt.finsum_pairLift_toricG2_le_finsum_pairCharge_of_ncard_eq_twenty.{u_1}
+  {E : Type u_1} [AddCommGroup E] [_root_.Module ℝ E] {P : Set E} (hP : KalaiD5.PolytopeSet P)
+  (hfull : KalaiD5.FullDim P) (hc : KalaiD5.CentralAt 0 P) (h5 : Module.finrank ℝ E = 5)
+  (hnH : ¬KalaiD5.Hanner P) (h243 : KalaiD5.faceCount P ≤ 243)
+  (h20 : (Set.extremePoints ℝ P).ncard = 20)
+  (hU : ∑ᶠ (π : KalaiD5.AntipodalPairs P 5), KalaiD5.pairCharge π ≤ 7) :
+  ∑ᶠ (π : KalaiD5.AntipodalPairs P 5), KalaiD5.pairLift KalaiD5.toricG2 ⋯ π ≤
+    ∑ᶠ (π : KalaiD5.AntipodalPairs P 5), KalaiD5.pairCharge π
+@@@KalaiD5.CentralAt.ncard_extremePoints_ne_eighteen|KalaiD5.Short.AssemblyEighteen
+KalaiD5.CentralAt.ncard_extremePoints_ne_eighteen.{u_1} {E : Type u_1} [AddCommGroup E]
+  [_root_.Module ℝ E] {P : Set E} (hP : KalaiD5.PolytopeSet P) (hfull : KalaiD5.FullDim P)
+  (hc : KalaiD5.CentralAt 0 P) (h5 : Module.finrank ℝ E = 5) (hnH : ¬KalaiD5.Hanner P)
+  (h243 : KalaiD5.faceCount P ≤ 243) : (Set.extremePoints ℝ P).ncard ≠ 18
+@@@KalaiD5.CentralAt.twenty_f4|KalaiD5.Short.AssemblyTwentyF4
+KalaiD5.CentralAt.twenty_f4.{u_1} {E : Type u_1} [AddCommGroup E] [_root_.Module ℝ E] {P : Set E}
+  (hP : KalaiD5.PolytopeSet P) (hfull : KalaiD5.FullDim P) (hc : KalaiD5.CentralAt 0 P)
+  (h5 : Module.finrank ℝ E = 5) (hnH : ¬KalaiD5.Hanner P) (h243 : KalaiD5.faceCount P ≤ 243)
+  (h20 : (Set.extremePoints ℝ P).ncard = 20) (h20' : 20 ≤ Nat.card { K // K.rank = 5 }) :
+  Nat.card { K // K.rank = 5 } = 20 ∧
+    Nat.card { K // K.rank = 2 } = 60 ∧
+      Nat.card { K // K.rank = 4 } = 60 ∧
+        Nat.card { K // K.rank = 1 } + Nat.card { K // K.rank = 5 } = 40 ∧
+          ↑(Nat.card { K // K.rank = 2 }) + ↑(Nat.card { K // K.rank = 4 }) -
+                  3 * (↑(Nat.card { K // K.rank = 1 }) + ↑(Nat.card { K // K.rank = 5 })) +
+                6 =
+              6 ∧
+            Nat.card { K // K.rank = 3 } = 82
+@@@KalaiD5.CentralAt.finsum_pairCharge_eq_zero_of_ncard_eq_twenty|KalaiD5.Short.AssemblyTwentyPrisms
+KalaiD5.CentralAt.finsum_pairCharge_eq_zero_of_ncard_eq_twenty.{u_1} {E : Type u_1} [AddCommGroup E]
+  [_root_.Module ℝ E] {P : Set E} (hP : KalaiD5.PolytopeSet P) (hfull : KalaiD5.FullDim P)
+  (hc : KalaiD5.CentralAt 0 P) (h5 : Module.finrank ℝ E = 5) (hnH : ¬KalaiD5.Hanner P)
+  (h243 : KalaiD5.faceCount P ≤ 243) (h20 : (Set.extremePoints ℝ P).ncard = 20)
+  (h20' : 20 ≤ Nat.card { K // K.rank = 5 }) :
+  ∑ᶠ (π : KalaiD5.AntipodalPairs P 5), KalaiD5.pairCharge π = 0 ∧
+    ∑ᶠ (π : KalaiD5.AntipodalPairs (KalaiD5.polar P) 5), KalaiD5.pairCharge π = 0 ∧
+      ∑ᶠ (π : KalaiD5.AntipodalPairs P 5), KalaiD5.pairLift KalaiD5.toricG2 ⋯ π = 0 ∧
+        ∑ᶠ (π : KalaiD5.AntipodalPairs (KalaiD5.polar P) 5), KalaiD5.pairLift KalaiD5.toricG2 ⋯ π =
+          0
+@@@KalaiD5.CentralAt.combEquiv_typeA_of_ncard_eq_twenty|KalaiD5.Short.AssemblyTwentyPrisms
+KalaiD5.CentralAt.combEquiv_typeA_of_ncard_eq_twenty.{u_1} {E : Type u_1} [AddCommGroup E]
+  [_root_.Module ℝ E] {P : Set E} (hP : KalaiD5.PolytopeSet P) (hfull : KalaiD5.FullDim P)
+  (hc : KalaiD5.CentralAt 0 P) (h5 : Module.finrank ℝ E = 5) (hnH : ¬KalaiD5.Hanner P)
+  (h243 : KalaiD5.faceCount P ≤ 243) (h20 : (Set.extremePoints ℝ P).ncard = 20)
+  (h20' : 20 ≤ Nat.card { K // K.rank = 5 }) :
+  Nat.card { K // K.rank = 5 } = 20 ∧
+    Nat.card { p // p.1.rank = 1 ∧ p.2.rank = 5 ∧ p.1 ≤ p.2 } = 160 ∧
+      ∀ (F : KalaiD5.Face P),
+        F.rank = 5 →
+          KalaiD5.charge ↑F = 0 ∧
+            (Set.extremePoints ℝ ↑F).ncard = 8 ∧
+              KalaiD5.CombEquiv (↑F) (KalaiD5.simplexModel 3 ×ˢ KalaiD5.simplexModel 1)
+@@@KalaiD5.PolytopeSet.natCard_rank_three_le_four_mul_of_typeA|KalaiD5.Short.PrismTwoFaces
+KalaiD5.PolytopeSet.natCard_rank_three_le_four_mul_of_typeA.{u_1} {E : Type u_1} [AddCommGroup E]
+  [_root_.Module ℝ E] {X : Set E} (hX : KalaiD5.PolytopeSet X)
+  (h5 : Module.finrank ℝ ↥(vectorSpan ℝ X) = 5)
+  (hA :
+    ∀ (F : KalaiD5.Face X),
+      F.rank = 5 → KalaiD5.CombEquiv (↑F) (KalaiD5.simplexModel 3 ×ˢ KalaiD5.simplexModel 1)) :
+  Nat.card { C // C.rank = 3 } ≤ 4 * Nat.card { F // F.rank = 5 }
+@@@KalaiD5.kalai_d5_bound|KalaiD5.Targets
+KalaiD5.kalai_d5_bound (P : Set KalaiD5.E5) (c : KalaiD5.E5) (hP : KalaiD5.PolytopeSet P)
+  (hfull : KalaiD5.FullDim P) (hc : KalaiD5.CentralAt c P) : 243 ≤ KalaiD5.faceCount P
+@@@KalaiD5.kalai_d5_equality|KalaiD5.Targets
+KalaiD5.kalai_d5_equality (P : Set KalaiD5.E5) (c : KalaiD5.E5) (hP : KalaiD5.PolytopeSet P)
+  (hfull : KalaiD5.FullDim P) (hc : KalaiD5.CentralAt c P) :
+  KalaiD5.faceCount P = 243 ↔ KalaiD5.Hanner ((fun x => x - c) '' P)

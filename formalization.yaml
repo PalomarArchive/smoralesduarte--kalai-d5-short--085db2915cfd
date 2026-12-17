@@ -1,0 +1,154 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml v0.4.
+version: "v0.4"
+
+project:
+  name: "Kalai's 3^d conjecture in dimension five: short proof"
+  description: >-
+    In 1989 Kalai conjectured that every centrally symmetric d-dimensional convex polytope has at
+    least 3^d nonempty faces. The conjecture was known for d ≤ 4 and for simplicial polytopes, and
+    equality is expected exactly for the Hanner polytopes, which are obtained from the segment [-1,
+    1] by repeatedly taking Cartesian products, free sums, and images under invertible linear maps.
+    We prove the conjecture for d = 5: every centrally symmetric five-dimensional polytope has at
+    least 243 nonempty faces, with equality precisely for the Hanner polytopes. This repository is
+    the second of our two Lean formalizations of this theorem. It formalizes the short, human
+    readable proof of our paper, following an earlier draft of it.
+  authors:
+    - "Jesús A. De Loera"
+    - "Ethan Fang"
+    - "Shengtao Guo"
+    - "Junwei Lu"
+    - "Santiago Morales"
+    - "Yuan Yao"
+    - "Hailun Zheng"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Santiago Morales"
+
+classification:
+  arxiv: ["math.CO", "math.MG"]
+  # 52B05 combinatorial properties of polytopes (f-vectors); 52B11 n-dimensional polytopes;
+  # 52B12 special polytopes; 68V15 theorem proving (formal verification).
+  msc2020: ["52B05", "52B11", "52B12", "68V15"]
+
+sources:
+  - title: "Kalai's 3^d conjecture in dimension five. The face bound and its equality case"
+    type: "manuscript"
+    authors:
+      - "Jesús A. De Loera"
+      - "Ethan Fang"
+      - "Shengtao Guo"
+      - "Junwei Lu"
+      - "Santiago Morales"
+      - "Yuan Yao"
+      - "Hailun Zheng"
+    location: "manuscript/kalai_d5_reduced.tex (version of 6 November 2026), Theorem 1.1"
+    relationship: "formalizes"
+    note: >-
+      An earlier draft of Section 2 of our paper "A Short Certified Proof of Kalai's 3^d Conjecture
+      in Dimension Five". We call it the written proof.
+    author_endorsement: "participated"
+  - title: "The number of faces of centrally-symmetric polytopes"
+    type: "article"
+    authors:
+      - "Gil Kalai"
+    location: "Graphs and Combinatorics 5 (1989), 389-391"
+    id: "doi:10.1007/bf01788696"
+    relationship: "background"
+    note: "States the conjecture."
+  - title: "On Kalai's conjectures concerning centrally symmetric polytopes"
+    type: "article"
+    authors:
+      - "Raman Sanyal"
+      - "Axel Werner"
+      - "Günter M. Ziegler"
+    location: "Discrete & Computational Geometry 41 (2009), 183-198"
+    id: "doi:10.1007/s00454-008-9104-8"
+    relationship: "background"
+    note: >-
+      The only work the written proof cites (Theorems 1.1 and 2.3). The library proves both results.
+
+related_formalizations:
+  - id: "https://github.com/smoralesduarte/kalai-d5-long/tree/7b4f7cc9fb100822fd756844fc40ceb785919e76"
+    relationship: "builds-on"
+    note: >-
+      The same statements, proved with a much longer argument. This repository reuses its polytope
+      library.
+
+status:
+  scope: >-
+    Both the bound and the equality case are proved. The library also proves the conjecture in
+    dimensions at most four.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+  main_results:
+    - "KalaiD5.kalai_d5_bound"
+    - "KalaiD5.kalai_d5_equality"
+    - "KalaiD5.kalai_d5_equality_std"
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude Opus 5.5", "GPT-6 Astra"]
+      framework: "Claude Code"
+      tool_setup: >-
+        AI agents in a loop: some write proofs, and Lean and other agents check them. A change is
+        kept only if Lean's kernel checks it, it uses only the three standard axioms of Lean, and
+        earlier statements are unchanged.
+      cost:
+        wall_time: "Around four days."
+        spend_usd: "A single seat of the Claude team plan for scientists."
+        hardware: "One local computer."
+      prompting_notes: >-
+        We planned the work with GPT-6 Astra and steered the loop by sending notes to the planner.
+  spend_usd: "Less than 15 US dollars for both formalizations together, on a single seat of the Claude team plan for scientists."
+  notes: >-
+    AI agents wrote the Lean proof while we supervised them, following the written proof step by
+    step. This second formalization took around four days and 156 tasks, and reused the library of
+    the first.
+
+fidelity:
+  divergences: >-
+    None known. A face is a convex extreme subset, which for polytopes is a usual face. The face
+    count includes the polytope itself and excludes the empty face. The blueprint notes each step of
+    the written proof that had to be made more precise.
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    We wrote the definitions and statements in Challenge.lean (191 lines). The comparator checked
+    the proofs with Lean's kernel and two independent kernels, nanoda and con-ron. Critic agents
+    reviewed every change. They found no errors in the written proof.
+
+alignment:
+  namespace: "KalaiD5"
+  statements:
+    - source: "Theorem 1.1 (written proof, L28-L31), lower bound"
+      lean: "KalaiD5.kalai_d5_bound"
+      module: "KalaiD5.Targets"
+      status: "proved"
+      note: "If P is the convex hull of a finite set in ℝ⁵, is five-dimensional, and is centrally symmetric about c, then s(P) ≥ 243."
+    - source: "Theorem 1.1 (written proof, L28-L31), equality case"
+      lean: "KalaiD5.kalai_d5_equality"
+      module: "KalaiD5.Targets"
+      status: "proved"
+      note: "s(P) = 243 if and only if P − c is a Hanner polytope, defined without coordinates by products and free sums in complementary subspaces."
+    - source: "Theorem 1.1 (written proof, L28-L31), equality case in standard form"
+      lean: "KalaiD5.kalai_d5_equality_std"
+      module: "KalaiD5.Targets"
+      status: "proved"
+      note: "s(P) = 243 if and only if P − c is the image of a Hanner polytope in coordinates under an invertible linear map."
+    - source: "Lemma 2.1 (written proof, L144-L148), the reduction by hyperplanes"
+      lean: "KalaiD5.CentralAt.six_le_ncard_extremePoints_diff_of_not_hanner"
+      module: "KalaiD5.Short.Hyperplane"
+      status: "proved"
+      note: "If P is centered at the origin, is not Hanner, and s(P) ≤ 243, then every hyperplane through the origin misses at least six vertices of P."
+    - source: "Proof of Theorem 1.1 (written proof, L340-L375)"
+      lean: "KalaiD5.CentralAt.two_hundred_forty_three_lt_faceCount"
+      module: "KalaiD5.Short.NoSmallNonHanner"
+      status: "proved"
+      note: "If P is centered at the origin and is not Hanner, then s(P) > 243."
+
+acknowledgements: "Built on Mathlib."

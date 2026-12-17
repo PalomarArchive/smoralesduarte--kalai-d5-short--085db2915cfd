@@ -1,0 +1,452 @@
+{
+ "nodes": {
+  "lem:hanner-count": {
+   "rep": "KalaiD5.faceCount_eq_243_of_hanner",
+   "folder": "Hanner",
+   "tops": [
+    "KalaiD5.faceCount_eq_243_of_hanner"
+   ]
+  },
+  "lem:hanner-facts": {
+   "rep": "KalaiD5.HannerIn.hannerIn_span_sub_of_centralAt",
+   "folder": "Hanner",
+   "tops": [
+    "KalaiD5.HannerIn.vectorSpan_eq",
+    "KalaiD5.HannerIn.mem_or_neg_mem_of_rank_eq",
+    "KalaiD5.HannerIn.hannerIn_span_sub_of_centralAt"
+   ]
+  },
+  "lem:euler-five": {
+   "rep": "KalaiD5.PolytopeSet.faceCount_le_243_iff",
+   "folder": "Short",
+   "tops": [
+    "KalaiD5.PolytopeSet.faceCount_le_243_iff"
+   ]
+  },
+  "lem:local": {
+   "rep": "KalaiD5.PolytopeSet.natCard_flag_pair_eq_finsum",
+   "folder": "Counting",
+   "tops": [
+    "KalaiD5.PolytopeSet.natCard_flag_pair_eq_finsum",
+    "KalaiD5.PolytopeSet.toricG2_eq_of_finrank_eq_four",
+    "KalaiD5.PolytopeSet.toricG2_eq_flag_of_finrank_eq_four",
+    "KalaiD5.PolytopeSet.exists_isIntrinsicPolar",
+    "KalaiD5.IsIntrinsicPolar.twoFaceExcess_eq_flagDefect",
+    "KalaiD5.PolytopeSet.toricG2_nonneg",
+    "KalaiD5.PolytopeSet.charge_nonneg_of_finrank_eq_four",
+    "KalaiD5.PolytopeSet.two_mul_natCard_eq_iff",
+    "KalaiD5.PolytopeSet.four_mul_toricG2_le_of_finrank_eq_four",
+    "KalaiD5.PolytopeSet.charge_le_flagDefect_of_disjoint",
+    "KalaiD5.PolytopeSet.flagDefect_le_one_of_charge_eq_one",
+    "KalaiD5.PolytopeSet.flagDefect_le_three_or_of_charge_eq_two"
+   ]
+  },
+  "lem:four-small": {
+   "rep": "KalaiD5.PolytopeSet.toricG2_le_charge_of_ten",
+   "folder": "LocalGeometry",
+   "tops": [
+    "KalaiD5.PolytopeSet.toricG2_le_charge_sub_one_of_nine",
+    "KalaiD5.PolytopeSet.toricG2_le_charge_of_ten"
+   ]
+  },
+  "lem:ridge-count": {
+   "rep": "KalaiD5.CentralAt.four_mul_finsum_pairCharge_polar_eq",
+   "folder": "Short",
+   "tops": [
+    "KalaiD5.CentralAt.four_mul_finsum_pairCharge_polar_eq",
+    "KalaiD5.CentralAt.four_mul_finsum_pairCharge_eq"
+   ]
+  },
+  "lem:ridge-excess": {
+   "rep": "KalaiD5.CentralAt.finsum_pairCharge_le_two_mul_polar",
+   "folder": "Short",
+   "tops": [
+    "KalaiD5.CentralAt.finsum_pairCharge_polar_le_two_mul",
+    "KalaiD5.CentralAt.finsum_pairCharge_polar_lt_two_mul_iff",
+    "KalaiD5.CentralAt.finsum_pairCharge_le_two_mul_polar",
+    "KalaiD5.CentralAt.exists_facets_charge_pos_of_ridgeMoment_pos"
+   ]
+  },
+  "lem:antipodal-stress": {
+   "rep": "KalaiD5.CentralAt.min_two_le_finrank_negStressSpace_polar",
+   "folder": "Short",
+   "tops": [
+    "KalaiD5.CentralAt.min_two_le_finrank_negStressSpace_polar"
+   ]
+  },
+  "lem:balance": {
+   "rep": "KalaiD5.CentralAt.four_mul_finrank_negStressSpace_sub_eq",
+   "folder": "Short",
+   "tops": [
+    "KalaiD5.CentralAt.two_mul_finrank_negStressSpace_eq",
+    "KalaiD5.CentralAt.four_mul_finrank_negStressSpace_sub_eq",
+    "KalaiD5.CentralAt.four_mul_finrank_negStressSpace_polar_sub_eq"
+   ]
+  },
+  "lem:global": {
+   "rep": "KalaiD5.PolytopeSet.finsum_polygonDefect_nonneg",
+   "folder": "Counting",
+   "tops": [
+    "KalaiD5.CentralAt.finsum_pairLift_twoFaceExcess_eq",
+    "KalaiD5.CentralAt.two_mul_finsum_pairLift_twoFaceExcess",
+    "KalaiD5.PolytopeSet.finsum_polygonDefect_nonneg",
+    "KalaiD5.CentralAt.two_mul_polygonDefect_eq",
+    "KalaiD5.CentralAt.polygonDefect_eq"
+   ]
+  },
+  "lem:budgets": {
+   "rep": "KalaiD5.CentralAt.budgets",
+   "folder": "Short",
+   "tops": [
+    "KalaiD5.CentralAt.finsum_pairCharge_polar_le_budget",
+    "KalaiD5.CentralAt.budgets"
+   ]
+  },
+  "lem:hyperplane": {
+   "rep": "KalaiD5.CentralAt.six_le_ncard_extremePoints_diff_of_not_hanner",
+   "folder": "Short",
+   "tops": [
+    "KalaiD5.CentralAt.six_le_ncard_extremePoints_diff_of_not_hanner"
+   ]
+  },
+  "lem:projection-count": {
+   "rep": "KalaiD5.PolytopeSet.faceCount_eq_add_finsum_thick",
+   "folder": "Geometry",
+   "tops": [
+    "KalaiD5.PolytopeSet.exists_upper_carried_of_thick",
+    "KalaiD5.PolytopeSet.exists_lower_carried_of_thick",
+    "KalaiD5.PolytopeSet.faceCount_eq_add_finsum_thick"
+   ]
+  },
+  "lem:hyp-bound": {
+   "rep": "KalaiD5.CentralAt.polarFibre_hannerIn_of_faceCount_eq",
+   "folder": "Short",
+   "tops": [
+    "KalaiD5.CentralAt.polarFibre_hannerIn_of_faceCount_eq",
+    "KalaiD5.CentralAt.two_hundred_forty_three_le_faceCount_of_span_eq"
+   ]
+  },
+  "lem:hyp-equality": {
+   "rep": "KalaiD5.CentralAt.hanner_of_span_eq_of_faceCount_eq",
+   "folder": "Short",
+   "tops": [
+    "KalaiD5.CentralAt.hanner_of_span_eq_of_faceCount_eq"
+   ]
+  },
+  "lem:ridge-misses": {
+   "rep": "KalaiD5.CentralAt.fourteen_le_ncard_extremePoints_of_not_hanner",
+   "folder": "Short",
+   "tops": [
+    "KalaiD5.CentralAt.fourteen_le_ncard_extremePoints_of_not_hanner"
+   ]
+  },
+  "lem:small-vertices": {
+   "rep": "KalaiD5.CentralAt.not_combEquiv_typeA_of_ncard_eq_eighteen",
+   "folder": "Short",
+   "tops": [
+    "KalaiD5.CentralAt.not_combEquiv_typeA_of_ncard_eq_eighteen"
+   ]
+  },
+  "lem:small-fourteen": {
+   "rep": "KalaiD5.CentralAt.ncard_extremePoints_ne_fourteen",
+   "folder": "Short",
+   "tops": [
+    "KalaiD5.CentralAt.ncard_extremePoints_ne_fourteen"
+   ]
+  },
+  "lem:small-sixteen": {
+   "rep": "KalaiD5.CentralAt.ncard_extremePoints_ne_sixteen",
+   "folder": "Short",
+   "tops": [
+    "KalaiD5.CentralAt.ncard_extremePoints_ne_sixteen"
+   ]
+  },
+  "lem:small-eighteen": {
+   "rep": "KalaiD5.CentralAt.eighteen_le_natCard_facets",
+   "folder": "Short",
+   "tops": [
+    "KalaiD5.CentralAt.three_mul_twoFaceExcess_eq",
+    "KalaiD5.CentralAt.eighteen_le_natCard_facets"
+   ]
+  },
+  "lem:prism": {
+   "rep": "KalaiD5.CentralAt.twoFaceExcess_le_fourteen_of_typeA_facet",
+   "folder": "Short",
+   "tops": [
+    "KalaiD5.CentralAt.twoFaceExcess_le_fourteen_of_typeA_facet"
+   ]
+  },
+  "lem:min-eighteen-twenty": {
+   "rep": "KalaiD5.CentralAt.min_ncard_extremePoints_natCard_facets_eq",
+   "folder": "Short",
+   "tops": [
+    "KalaiD5.CentralAt.min_ncard_extremePoints_natCard_facets_eq"
+   ]
+  },
+  "lem:covering": {
+   "rep": "KalaiD5.CentralAt.ncard_extremePoints_eq_two_mul_of_isFullFacet",
+   "folder": "LocalGeometry",
+   "tops": [
+    "KalaiD5.CentralAt.ncard_extremePoints_eq_two_mul_of_isFullFacet"
+   ]
+  },
+  "lem:cover": {
+   "rep": "KalaiD5.CentralAt.ncard_add_charge_sub_toricG2_ne_ten",
+   "folder": "Short",
+   "tops": [
+    "KalaiD5.CentralAt.not_combEquiv_two_two_of_faceCount_le",
+    "KalaiD5.CentralAt.ncard_add_charge_sub_toricG2_ne_ten"
+   ]
+  },
+  "lem:twenty-g-u": {
+   "rep": "KalaiD5.CentralAt.toricG2_lt_charge_or_of_ncard_le_twenty",
+   "folder": "Short",
+   "tops": [
+    "KalaiD5.CentralAt.toricG2_lt_charge_or_of_ncard_le_twenty"
+   ]
+  },
+  "lem:twenty-nonsimple": {
+   "rep": "KalaiD5.CentralAt.ridges_simple_of_finsum_pairCharge_le_two",
+   "folder": "Short",
+   "tops": [
+    "KalaiD5.CentralAt.ridges_simple_of_finsum_pairCharge_le_two"
+   ]
+  },
+  "lem:product-links": {
+   "rep": "KalaiD5.CentralAt.finsum_pairLift_toricG2_le_finsum_pairCharge_of_ncard_eq_twenty",
+   "folder": "Short",
+   "tops": [
+    "KalaiD5.CentralAt.finsum_pairLift_toricG2_le_finsum_pairCharge_of_ncard_eq_twenty"
+   ]
+  },
+  "lem:assembly-eighteen": {
+   "rep": "KalaiD5.CentralAt.ncard_extremePoints_ne_eighteen",
+   "folder": "Short",
+   "tops": [
+    "KalaiD5.CentralAt.ncard_extremePoints_ne_eighteen"
+   ]
+  },
+  "lem:twenty-sixty": {
+   "rep": "KalaiD5.CentralAt.twenty_f4",
+   "folder": "Short",
+   "tops": [
+    "KalaiD5.CentralAt.twenty_f4"
+   ]
+  },
+  "lem:twenty-U-zero": {
+   "rep": "KalaiD5.CentralAt.finsum_pairCharge_eq_zero_of_ncard_eq_twenty",
+   "folder": "Short",
+   "tops": [
+    "KalaiD5.CentralAt.finsum_pairCharge_eq_zero_of_ncard_eq_twenty"
+   ]
+  },
+  "lem:twenty-prisms": {
+   "rep": "KalaiD5.CentralAt.combEquiv_typeA_of_ncard_eq_twenty",
+   "folder": "Short",
+   "tops": [
+    "KalaiD5.CentralAt.combEquiv_typeA_of_ncard_eq_twenty"
+   ]
+  },
+  "lem:twenty-final": {
+   "rep": "KalaiD5.PolytopeSet.natCard_rank_three_le_four_mul_of_typeA",
+   "folder": "Short",
+   "tops": [
+    "KalaiD5.PolytopeSet.natCard_rank_three_le_four_mul_of_typeA"
+   ]
+  },
+  "thm:main": {
+   "rep": "KalaiD5.kalai_d5_bound",
+   "folder": "Targets.lean",
+   "tops": [
+    "KalaiD5.kalai_d5_bound",
+    "KalaiD5.kalai_d5_equality"
+   ]
+  }
+ },
+ "edges": [
+  [
+   "lem:antipodal-stress",
+   "lem:budgets"
+  ],
+  [
+   "lem:assembly-eighteen",
+   "thm:main"
+  ],
+  [
+   "lem:balance",
+   "lem:global"
+  ],
+  [
+   "lem:budgets",
+   "lem:small-sixteen"
+  ],
+  [
+   "lem:budgets",
+   "lem:small-vertices"
+  ],
+  [
+   "lem:cover",
+   "lem:twenty-g-u"
+  ],
+  [
+   "lem:cover",
+   "lem:twenty-nonsimple"
+  ],
+  [
+   "lem:covering",
+   "lem:cover"
+  ],
+  [
+   "lem:euler-five",
+   "lem:small-fourteen"
+  ],
+  [
+   "lem:euler-five",
+   "lem:small-vertices"
+  ],
+  [
+   "lem:four-small",
+   "lem:twenty-g-u"
+  ],
+  [
+   "lem:global",
+   "lem:budgets"
+  ],
+  [
+   "lem:global",
+   "lem:small-fourteen"
+  ],
+  [
+   "lem:hanner-count",
+   "lem:hanner-facts"
+  ],
+  [
+   "lem:hanner-count",
+   "lem:hyp-bound"
+  ],
+  [
+   "lem:hanner-facts",
+   "lem:hyp-equality"
+  ],
+  [
+   "lem:hanner-facts",
+   "lem:hyperplane"
+  ],
+  [
+   "lem:hyp-bound",
+   "lem:hyp-equality"
+  ],
+  [
+   "lem:hyp-equality",
+   "lem:ridge-misses"
+  ],
+  [
+   "lem:hyperplane",
+   "lem:ridge-misses"
+  ],
+  [
+   "lem:local",
+   "lem:antipodal-stress"
+  ],
+  [
+   "lem:local",
+   "lem:balance"
+  ],
+  [
+   "lem:local",
+   "lem:covering"
+  ],
+  [
+   "lem:local",
+   "lem:four-small"
+  ],
+  [
+   "lem:local",
+   "lem:ridge-count"
+  ],
+  [
+   "lem:local",
+   "lem:ridge-excess"
+  ],
+  [
+   "lem:min-eighteen-twenty",
+   "lem:product-links"
+  ],
+  [
+   "lem:prism",
+   "lem:assembly-eighteen"
+  ],
+  [
+   "lem:product-links",
+   "lem:assembly-eighteen"
+  ],
+  [
+   "lem:product-links",
+   "lem:twenty-sixty"
+  ],
+  [
+   "lem:projection-count",
+   "lem:hyp-bound"
+  ],
+  [
+   "lem:ridge-count",
+   "lem:twenty-sixty"
+  ],
+  [
+   "lem:ridge-excess",
+   "lem:budgets"
+  ],
+  [
+   "lem:ridge-misses",
+   "lem:small-fourteen"
+  ],
+  [
+   "lem:ridge-misses",
+   "lem:small-vertices"
+  ],
+  [
+   "lem:small-eighteen",
+   "lem:cover"
+  ],
+  [
+   "lem:small-eighteen",
+   "lem:min-eighteen-twenty"
+  ],
+  [
+   "lem:small-fourteen",
+   "lem:small-sixteen"
+  ],
+  [
+   "lem:small-sixteen",
+   "lem:small-eighteen"
+  ],
+  [
+   "lem:small-vertices",
+   "lem:small-eighteen"
+  ],
+  [
+   "lem:twenty-U-zero",
+   "lem:twenty-prisms"
+  ],
+  [
+   "lem:twenty-final",
+   "thm:main"
+  ],
+  [
+   "lem:twenty-g-u",
+   "lem:product-links"
+  ],
+  [
+   "lem:twenty-nonsimple",
+   "lem:twenty-U-zero"
+  ],
+  [
+   "lem:twenty-prisms",
+   "thm:main"
+  ],
+  [
+   "lem:twenty-sixty",
+   "lem:twenty-U-zero"
+  ]
+ ]
+}

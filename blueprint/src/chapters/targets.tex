@@ -1,0 +1,66 @@
+\chapter{The theorem}
+\label{chap:targets}
+
+Throughout, a \emph{polytope} is the convex hull of a finite subset of a real vector space, a
+\emph{face} of a polytope $P$ is a convex extreme subset of $P$ (including $\emptyset$ and $P$), and
+$\sface(P)$ is the number of nonempty faces of $P$, including $P$ itself. A polytope $P$ is
+\emph{centrally symmetric with centre $c$} if $2c - x \in P$ for every $x \in P$. Hanner polytopes are
+built from centred segments by products and free sums in complementary subspaces, up to invertible
+linear maps. The Lean statements below restate \texttt{Challenge.lean}, which
+\texttt{lake comparator} checks.
+
+\paragraph{How to read this blueprint.} The chapters follow the manuscript
+\texttt{manuscript/kalai\_d5\_reduced.tex}: every node gives, under \emph{Source}, the manuscript lines it
+makes precise (written L$a$--L$b$), and remarks record what the manuscript leaves implicit and how it is
+supplied. Chapter~\ref{chap:library} lists the results taken from the general polytope library. A paragraph
+headed \emph{Lean plan} is the plan from which a node was formalized; the final code may differ from it in
+the placement of files and in details of the route. Paragraphs headed \emph{Formalized}, \emph{Lean entry}
+or \emph{Lean status}, together with the Lean links of the node, describe the actual declarations. Every
+declaration linked from this blueprint is proved, with no \texttt{sorry}. A node is marked as formalized when
+each clause of its statement is accounted for by a Lean declaration. A few nodes are left unmarked: all
+their conclusions that are used later are proved, but some sub-assertion of the statement (an explicit
+bijection, a named intermediate object, a clause with no consumer) is not a separate Lean statement; the
+node's own notes say which.
+
+\begin{theorem}[Kalai's bound in dimension five]
+\label{thm:target-bound}
+\leanok
+\lean{KalaiD5.kalai_d5_bound}
+\uses{thm:main}
+Every centrally symmetric, full-dimensional polytope $P \subseteq \R^5$ satisfies $\sface(P) \ge 243$.
+\bpsource{kalai\_d5\_reduced.tex:L28--L31}
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:main}
+This is the first assertion of Theorem~\ref{thm:main} (in its precise form), for $P$ with centre $c$.
+\end{proof}
+
+\begin{theorem}[Equality case]
+\label{thm:target-equality}
+\leanok
+\lean{KalaiD5.kalai_d5_equality}
+\uses{thm:main}
+For a centrally symmetric, full-dimensional polytope $P \subseteq \R^5$ with centre $c$,
+$\sface(P) = 243$ if and only if $P - c$ is a Hanner polytope.
+\bpsource{kalai\_d5\_reduced.tex:L28--L31}
+\end{theorem}
+\begin{proof}
+\leanok
+\uses{thm:main}
+This is the equality assertion of Theorem~\ref{thm:main} (in its precise form).
+\end{proof}
+
+\begin{theorem}[Equality case, standard form]
+\label{thm:target-equality-std}
+\leanok
+\lean{KalaiD5.kalai_d5_equality_std}
+\uses{thm:target-equality}
+For a centrally symmetric, full-dimensional polytope $P \subseteq \R^5$ with centre $c$,
+$\sface(P) = 243$ if and only if $P - c$ is the image of a standard Hanner polytope in $\R^5$ under an
+invertible linear map.
+\end{theorem}
+\begin{proof}
+\leanok
+The two definitions of Hanner polytopes agree (\texttt{KalaiD5.hanner\_iff\_exists\_stdHanner\_five}).
+\end{proof}
